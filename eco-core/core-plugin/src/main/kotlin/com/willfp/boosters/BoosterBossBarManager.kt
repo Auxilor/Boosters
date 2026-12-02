@@ -4,64 +4,60 @@ import com.willfp.boosters.boosters.Booster
 import com.willfp.boosters.boosters.activeBoosters
 import org.bukkit.Bukkit
 import org.bukkit.boss.BossBar
-import wiki.ecohub.core.platform.ownsGlobal
-import wiki.ecohub.core.plugin.startup.Prerequisite
+import wiki.ecohub.core.platform.runGlobal
 import java.util.concurrent.ConcurrentHashMap
 
 class BoosterBossBarManager {
     private val bars = ConcurrentHashMap<Booster, BossBar>()
 
     fun render() {
-        if (Prerequisite.HAS_FOLIA.isMet && !Bukkit.getServer().ownsGlobal()) {
-            plugin.scheduler.global().run { render() }
-            return
-        }
+        Bukkit.getServer().runGlobal(plugin) {
+            val activeBoosters = Bukkit.getServer().activeBoosters
+                .map { it.booster }
+                .toSet()
 
-        val activeBoosters = Bukkit.getServer().activeBoosters
-            .map { it.booster }
-            .toSet()
-
-        val toRemove = bars.keys.filter { it !in activeBoosters || !it.bossBarEnabled }
-        for (booster in toRemove) {
-            clearFor(booster)
-        }
-
-        for (booster in activeBoosters) {
-            if (!booster.bossBarEnabled) {
-                continue
+            val toRemove = bars.keys.filter { it !in activeBoosters || !it.bossBarEnabled }
+            for (booster in toRemove) {
+                clearFor(booster)
             }
 
-            val bar = bars.computeIfAbsent(booster) {
-                Bukkit.createBossBar(
-                    booster.bossBarName,
-                    booster.bossBarColor,
-                    booster.bossBarStyle
-                )
-            }
-
-            bar.setTitle(booster.bossBarName)
-            bar.color = booster.bossBarColor
-            bar.style = booster.bossBarStyle
-            bar.progress = booster.bossBarProgress
-
-            val onlinePlayers = Bukkit.getOnlinePlayers().toSet()
-
-            for (player in onlinePlayers) {
-                if (!player.isBossBarVisible() || booster.isDisabledIn(player.world)) {
-                    if (bar.players.contains(player)) {
-                        bar.removePlayer(player)
-                    }
+            for (booster in activeBoosters) {
+                if (!booster.bossBarEnabled) {
                     continue
                 }
 
-                if (!bar.players.contains(player)) {
-                    bar.addPlayer(player)
+                val bar = bars.computeIfAbsent(booster) {
+                    Bukkit.createBossBar(
+                        booster.bossBarName,
+                        booster.bossBarColor,
+                        booster.bossBarStyle
+                    )
                 }
-            }
 
-            for (player in bar.players.toList()) {
-                if (player !in onlinePlayers) {
-                    bar.removePlayer(player)
+                bar.setTitle(booster.bossBarName)
+                bar.color = booster.bossBarColor
+                bar.style = booster.bossBarStyle
+                bar.progress = booster.bossBarProgress
+
+                val onlinePlayers = Bukkit.getOnlinePlayers().toSet()
+
+                for (player in onlinePlayers) {
+                    if (!player.isBossBarVisible() || booster.isDisabledIn(player.world)) {
+                        if (bar.players.contains(player)) {
+                            bar.removePlayer(player)
+                        }
+                        continue
+                    }
+
+                    if (!bar.players.contains(player)) {
+                        bar.addPlayer(player)
+                    }
+                }
+
+                for (player in bar.players.toList()) {
+                    if (player !in onlinePlayers) {
+                        bar.removePlayer(player)
+                    }
                 }
             }
         }

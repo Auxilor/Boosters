@@ -22,6 +22,7 @@ import wiki.ecohub.data.PersistentDataKeyType
 import wiki.ecohub.game.entity.player.PlayerUtils
 import wiki.ecohub.game.entity.player.asAudience
 import wiki.ecohub.game.entity.player.profile
+import wiki.ecohub.game.entity.runOwned
 import wiki.ecohub.game.entity.toDispatcher
 import wiki.ecohub.game.sound.PlayableSound
 import wiki.ecohub.rules.chain.Chain
@@ -74,7 +75,7 @@ private fun Chain?.triggerGlobally(vararg placeholders: NamedValue) {
 
 fun Booster.runExpiryEffects() {
     audience.forEach { player ->
-        player.runOwned {
+        player.runOwned(plugin) {
             this.expiryEffects?.trigger(player.toDispatcher())
             expireSound?.playTo(player)
         }
@@ -131,7 +132,7 @@ fun Booster.runExpiryWarning() {
         .formatEco(formatPlaceholders = false)
 
     for (player in audience) {
-        player.runOwned {
+        player.runOwned(plugin) {
             if (actionBar) {
                 player.asAudience().sendActionBar(text.toComponent())
             } else {
@@ -176,7 +177,7 @@ fun Server.activateBoosterConsole(booster: Booster): BoosterActivationResult = s
     }
 
     booster.audience.forEach { target ->
-        target.runOwned {
+        target.runOwned(plugin) {
             effects?.trigger(
                 TriggerData(player = target)
                     .dispatch(target.toDispatcher())
@@ -193,7 +194,7 @@ fun Server.activateBoosterConsole(booster: Booster): BoosterActivationResult = s
             this.activateBooster(ActivatedBooster(booster, null))
 
             for (player in booster.audience) {
-                player.runOwned { activateSound?.playTo(player) }
+                player.runOwned(plugin) { activateSound?.playTo(player) }
             }
         }
 
@@ -201,11 +202,11 @@ fun Server.activateBoosterConsole(booster: Booster): BoosterActivationResult = s
             Bukkit.getServer().increaseBooster(toMergeWith!!.booster, booster.duration, consoleName)
 
             for (player in booster.audience) {
-                player.runOwned { incrementSound?.playTo(player) }
+                player.runOwned(plugin) { incrementSound?.playTo(player) }
             }
         }
 
-        else -> {}
+        ActivationResult.QUEUED, ActivationResult.DENIED_CONDITIONS, ActivationResult.INSUFFICIENT_AMOUNT -> {}
     }
 
     globalEffects.triggerGlobally(
@@ -218,7 +219,7 @@ fun Server.activateBoosterConsole(booster: Booster): BoosterActivationResult = s
 
 fun Server.incrementBoosterConsole(booster: Booster): Unit = synchronized(boosterLock) {
     booster.audience.forEach { target ->
-        target.runOwned {
+        target.runOwned(plugin) {
             booster.incrementEffects?.trigger(
                 TriggerData(player = target)
                     .dispatch(target.toDispatcher())
@@ -234,7 +235,7 @@ fun Server.incrementBoosterConsole(booster: Booster): Unit = synchronized(booste
     )
 
     for (player in booster.audience) {
-        player.runOwned { incrementSound?.playTo(player) }
+        player.runOwned(plugin) { incrementSound?.playTo(player) }
     }
 }
 
@@ -288,13 +289,13 @@ fun Player.activateBooster(booster: Booster): BoosterActivationResult = synchron
         Bukkit.getServer().activateBooster(ActivatedBooster(booster, this.uniqueId))
 
         for (player in booster.audience) {
-            player.runOwned { activateSound?.playTo(player) }
+            player.runOwned(plugin) { activateSound?.playTo(player) }
         }
     } else if (status == ActivationResult.MERGED) {
         Bukkit.getServer().increaseBooster(toMergeWith!!.booster, booster.duration, this.name)
 
         for (player in booster.audience) {
-            player.runOwned { incrementSound?.playTo(player) }
+            player.runOwned(plugin) { incrementSound?.playTo(player) }
         }
     }
 
@@ -305,7 +306,7 @@ fun Player.activateBooster(booster: Booster): BoosterActivationResult = synchron
 
     if (effects != null) {
         booster.audience.forEach { target ->
-            target.runOwned {
+            target.runOwned(plugin) {
                 val dispatched = TriggerData(player = target)
                     .dispatch(target.toDispatcher())
 
@@ -326,7 +327,7 @@ fun OfflinePlayer.activateQueuedBooster(booster: Booster, time: Long): Unit = sy
 
     if (booster.activationEffects != null) {
         booster.audience.forEach { target ->
-            target.runOwned {
+            target.runOwned(plugin) {
                 val dispatched = TriggerData(player = target)
                     .dispatch(target.toDispatcher())
 
@@ -354,14 +355,14 @@ fun OfflinePlayer.activateQueuedBooster(booster: Booster, time: Long): Unit = sy
     )
 
     for (player in booster.audience) {
-        player.runOwned { activateSound?.playTo(player) }
+        player.runOwned(plugin) { activateSound?.playTo(player) }
     }
 }
 
 fun Server.activateQueuedBoosterConsole(booster: Booster, time: Long): Unit = synchronized(boosterLock) {
     if (booster.activationEffects != null) {
         booster.audience.forEach { target ->
-            target.runOwned {
+            target.runOwned(plugin) {
                 val dispatched = TriggerData(player = target)
                     .dispatch(target.toDispatcher())
 
@@ -389,7 +390,7 @@ fun Server.activateQueuedBoosterConsole(booster: Booster, time: Long): Unit = sy
     )
 
     for (player in booster.audience) {
-        player.runOwned { activateSound?.playTo(player) }
+        player.runOwned(plugin) { activateSound?.playTo(player) }
     }
 }
 
