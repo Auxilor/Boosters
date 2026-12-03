@@ -64,10 +64,8 @@ configs:
     gui:
       title: "Potenciadores (%page%/%max_page%)"
       forwards-arrow:
-        name:
-          active: "&fPágina siguiente"
-          inactive: "&7Página siguiente"
+        name: "&fPágina siguiente"
+        item-inactive: "gray_dye name:\"&7Página siguiente\""
       backwards-arrow:
-        name:
-          active: "&fPágina anterior"
-          inactive: "&7Página anterior"
+        name: "&fPágina anterior"
+        item-inactive: "gray_dye name:\"&7Página anterior\""
