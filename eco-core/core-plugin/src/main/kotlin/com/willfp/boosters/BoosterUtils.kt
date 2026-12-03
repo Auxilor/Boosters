@@ -19,6 +19,7 @@ import org.bukkit.entity.Player
 import wiki.ecohub.core.stdlib.NamedValue
 import wiki.ecohub.data.PersistentDataKey
 import wiki.ecohub.data.PersistentDataKeyType
+import wiki.ecohub.game.entity.player.PlayerToggle
 import wiki.ecohub.game.entity.player.PlayerUtils
 import wiki.ecohub.game.entity.player.asAudience
 import wiki.ecohub.game.entity.player.profile
@@ -318,7 +319,6 @@ fun Player.activateBooster(booster: Booster): BoosterActivationResult = synchron
         }
     }
 
-
     return BoosterActivationResult(status, newTime)
 }
 
@@ -394,16 +394,10 @@ fun Server.activateQueuedBoosterConsole(booster: Booster, time: Long): Unit = sy
     }
 }
 
-fun OfflinePlayer.isBossBarVisible(): Boolean {
-    return this.profile.read(bossBarVisibilityDataKey) == 1
-}
+/** If a player sees booster boss bars, saved as 1 or 0. */
+internal val bossBarVisibility = PlayerToggle(
+    read = { it.profile.read(bossBarVisibilityDataKey) == 1 },
+    write = { player, visible -> player.profile.write(bossBarVisibilityDataKey, if (visible) 1 else 0) }
+)
 
-fun OfflinePlayer.setBossBarVisibility(visible: Boolean) {
-    this.profile.write(bossBarVisibilityDataKey, if (visible) 1 else 0)
-}
-
-fun Player.toggleBossBarVisibility(): Boolean {
-    val nowVisible = !this.isBossBarVisible()
-    this.setBossBarVisibility(nowVisible)
-    return nowVisible
-}
+fun OfflinePlayer.isBossBarVisible(): Boolean = bossBarVisibility.isEnabled(this)
