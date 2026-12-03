@@ -2,80 +2,50 @@ package com.willfp.boosters
 
 import com.willfp.boosters.boosters.Booster
 import com.willfp.boosters.boosters.activeBoosters
+import net.kyori.adventure.bossbar.BossBar
+import net.kyori.adventure.text.Component
 import org.bukkit.Bukkit
-import org.bukkit.boss.BossBar
-import wiki.ecohub.core.platform.runGlobal
+import wiki.ecohub.ui.display.bossbar.SharedBossBar
+import wiki.ecohub.ui.text.toComponent
 import java.util.concurrent.ConcurrentHashMap
 
+/**
+ * One boss bar per active booster that has one, shown to every online player who has not hidden
+ * booster boss bars and is not in a world the booster is disabled in.
+ */
 class BoosterBossBarManager {
-    private val bars = ConcurrentHashMap<Booster, BossBar>()
+    private val bars = ConcurrentHashMap<Booster, SharedBossBar>()
 
     fun render() {
-        Bukkit.getServer().runGlobal(plugin) {
-            val activeBoosters = Bukkit.getServer().activeBoosters
-                .map { it.booster }
-                .toSet()
+        val activeBoosters = Bukkit.getServer().activeBoosters
+            .map { it.booster }
+            .toSet()
 
-            val toRemove = bars.keys.filter { it !in activeBoosters || !it.bossBarEnabled }
-            for (booster in toRemove) {
-                clearFor(booster)
+        bars.keys.filter { it !in activeBoosters || !it.bossBarEnabled }.forEach(::clearFor)
+
+        for (booster in activeBoosters.filter { it.bossBarEnabled }) {
+            val shared = bars.computeIfAbsent(booster) {
+                SharedBossBar(plugin, BossBar.bossBar(Component.empty(), 0f, it.bossBarColor, it.bossBarStyle))
             }
 
-            for (booster in activeBoosters) {
-                if (!booster.bossBarEnabled) {
-                    continue
-                }
+            shared.bar
+                .name(booster.bossBarName.toComponent())
+                .progress(booster.bossBarProgress.toFloat().coerceIn(minimumValue = 0f, maximumValue = 1f))
+                .color(booster.bossBarColor)
+                .overlay(booster.bossBarStyle)
 
-                val bar = bars.computeIfAbsent(booster) {
-                    Bukkit.createBossBar(
-                        booster.bossBarName,
-                        booster.bossBarColor,
-                        booster.bossBarStyle
-                    )
-                }
-
-                bar.setTitle(booster.bossBarName)
-                bar.color = booster.bossBarColor
-                bar.style = booster.bossBarStyle
-                bar.progress = booster.bossBarProgress
-
-                val onlinePlayers = Bukkit.getOnlinePlayers().toSet()
-
-                for (player in onlinePlayers) {
-                    if (!player.isBossBarVisible() || booster.isDisabledIn(player.world)) {
-                        if (bar.players.contains(player)) {
-                            bar.removePlayer(player)
-                        }
-                        continue
-                    }
-
-                    if (!bar.players.contains(player)) {
-                        bar.addPlayer(player)
-                    }
-                }
-
-                for (player in bar.players.toList()) {
-                    if (player !in onlinePlayers) {
-                        bar.removePlayer(player)
-                    }
-                }
-            }
+            shared.showTo(
+                Bukkit.getOnlinePlayers().filter { it.isBossBarVisible() && !booster.isDisabledIn(it.world) }
+            )
         }
     }
 
     fun clearFor(booster: Booster) {
-        val bar = bars.remove(booster) ?: return
-        bar.removeAll()
-        bar.isVisible = false
+        bars.remove(booster)?.hideAll()
     }
 
     fun clearAll() {
-        for (bar in bars.values) {
-            bar.removeAll()
-            bar.isVisible = false
-        }
-
+        bars.values.forEach { it.hideAll() }
         bars.clear()
     }
 }
-

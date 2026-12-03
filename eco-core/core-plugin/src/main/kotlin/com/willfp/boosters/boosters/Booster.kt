@@ -4,8 +4,6 @@ import com.willfp.boosters.getAmountOfBooster
 import com.willfp.boosters.plugin
 import org.bukkit.Bukkit
 import org.bukkit.World
-import org.bukkit.boss.BarColor
-import org.bukkit.boss.BarStyle
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.config.Config
@@ -21,11 +19,12 @@ import wiki.ecohub.rules.chain.NormalExecutorFactory
 import wiki.ecohub.rules.condition.Conditions
 import wiki.ecohub.rules.effect.Effects
 import wiki.ecohub.rules.holder.Holder
+import wiki.ecohub.ui.display.bossbar.getBossBarColor
+import wiki.ecohub.ui.display.bossbar.getBossBarOverlay
 import wiki.ecohub.ui.placeholder.PlaceholderManager
 import wiki.ecohub.ui.placeholder.type.PlayerlessPlaceholder
 import wiki.ecohub.ui.text.containsIgnoreCase
 import wiki.ecohub.ui.text.formatEco
-import java.util.Locale
 import java.util.UUID
 import kotlin.math.floor
 
@@ -158,9 +157,9 @@ class Booster(
         }
     }
 
-    val bossBarColor = parseBarColor(config.getString("bossbar.color"))
+    val bossBarColor = config.getBossBarColor("bossbar.color")
 
-    val bossBarStyle = parseBarStyle(config.getString("bossbar.style"))
+    val bossBarStyle = config.getBossBarOverlay("bossbar.style")
 
     val duration = config.getInt("duration")
 
@@ -416,41 +415,5 @@ class Booster(
 
     override fun hashCode(): Int {
         return this.id.hashCode()
-    }
-
-    private fun parseBarColor(raw: String): BarColor {
-        if (raw.isBlank()) {
-            return BarColor.WHITE
-        }
-
-        val normalized = raw.trim()
-            .replace("-", "_")
-            .replace(" ", "_")
-            .uppercase(Locale.ROOT)
-
-        return try {
-            BarColor.valueOf(normalized)
-        } catch (_: IllegalArgumentException) {
-            plugin.logger.warning("Invalid bossbar color '$raw' for booster '${id.key}', defaulting to WHITE.")
-            BarColor.WHITE
-        }
-    }
-
-    private fun parseBarStyle(raw: String): BarStyle {
-        if (raw.isBlank()) {
-            return BarStyle.SOLID
-        }
-
-        val normalized = raw.trim()
-            .replace("-", "_")
-            .replace(" ", "_")
-            .uppercase(Locale.ROOT)
-
-        return try {
-            BarStyle.valueOf(normalized)
-        } catch (_: IllegalArgumentException) {
-            plugin.logger.warning("Invalid bossbar style '$raw' for booster '${id.key}', defaulting to SOLID.")
-            BarStyle.SOLID
-        }
     }
 }
