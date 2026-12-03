@@ -20,7 +20,7 @@ internal fun CommandBuilder<CommandSender>.giveCommand() = subcommand(
         val booster = argument(index = 1, missingKey = "requires-booster", invalidKey = "invalid-booster") {
             Boosters.getByID(it.lowercase())
         }
-        val amount = args.getOrNull(2)?.toIntOrNull() ?: 1
+        val amount = intOrDefault(2, 1)
 
         val player = findKnownPlayer(playerName) ?: fail("invalid-player")
 
