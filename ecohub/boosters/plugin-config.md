@@ -27,7 +27,7 @@ booster-authority: true
 
 # Warn players before active boosters expire. Each value is the ticks remaining
 # at which to warn (20 ticks = 1 second); a warning fires once as the remaining
-# time crosses each threshold. The message lives in lang.yml (expiry-warning)
+# time crosses each threshold. The message lives in your language file (expiry-warning)
 # and supports %booster% and %time% (HH:MM:SS). Boosters opt out with
 # "expiry-warning: false".
 expiry-warning-intervals:
