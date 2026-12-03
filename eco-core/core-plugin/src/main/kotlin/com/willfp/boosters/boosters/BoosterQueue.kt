@@ -4,6 +4,7 @@ import com.willfp.boosters.plugin
 import com.willfp.boosters.serverUUID
 import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
+import org.bukkit.entity.Player
 import wiki.ecohub.config.Config
 import wiki.ecohub.config.emptyConfig
 import wiki.ecohub.data.PersistentDataKey
@@ -188,7 +189,7 @@ data class QueuedBooster(
 
 val CommandSender.uniqueId: UUID
     get() {
-        return if (this is org.bukkit.entity.Player) {
+        return if (this is Player) {
             this.uniqueId
         } else {
             serverUUID
