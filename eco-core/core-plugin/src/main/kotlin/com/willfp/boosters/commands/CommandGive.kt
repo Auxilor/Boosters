@@ -2,9 +2,9 @@ package com.willfp.boosters.commands
 
 import com.willfp.boosters.boosters.Boosters
 import com.willfp.boosters.incrementBoosters
-import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
 import wiki.ecohub.core.command.CommandBuilder
+import wiki.ecohub.game.entity.player.findKnownPlayer
 import wiki.ecohub.ui.text.StringUtils
 
 private val amountCompletions = listOf("1", "2", "3", "4", "5", "10")
@@ -22,9 +22,7 @@ internal fun CommandBuilder<CommandSender>.giveCommand() = subcommand(
         }
         val amount = args.getOrNull(2)?.toIntOrNull() ?: 1
 
-        val player = Bukkit.getPlayerExact(playerName)
-            ?: Bukkit.getOfflinePlayers().firstOrNull { it.name.equals(playerName, ignoreCase = true) }
-            ?: fail("invalid-player")
+        val player = findKnownPlayer(playerName) ?: fail("invalid-player")
 
         player.incrementBoosters(booster, amount)
 
