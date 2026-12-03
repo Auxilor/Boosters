@@ -12,6 +12,7 @@ import wiki.ecohub.game.sound.PlayableSound
 import wiki.ecohub.modules.menus.addCustomSlots
 import wiki.ecohub.modules.menus.addPage
 import wiki.ecohub.modules.menus.addPageChanger
+import wiki.ecohub.modules.menus.getGUIRows
 import wiki.ecohub.modules.menus.menu
 import wiki.ecohub.modules.menus.menu.Menu
 import wiki.ecohub.modules.menus.page.PageChanger
@@ -53,7 +54,7 @@ object BoosterGUI {
     }
 
     internal fun update() {
-        val rows = plugin.configYml.getInt("gui.rows")
+        val rows = plugin.configYml.getGUIRows("gui")
 
         gui = menu(rows) {
             val maxPage = Boosters.values().maxOfOrNull { it.guiPage } ?: 1
