@@ -24,6 +24,7 @@ import wiki.ecohub.ui.display.bossbar.getBossBarOverlay
 import wiki.ecohub.ui.placeholder.PlaceholderManager
 import wiki.ecohub.ui.placeholder.type.PlayerlessPlaceholder
 import wiki.ecohub.ui.text.containsIgnoreCase
+import wiki.ecohub.ui.text.formatClock
 import wiki.ecohub.ui.text.formatEco
 import java.util.UUID
 import kotlin.math.floor
@@ -237,7 +238,6 @@ class Booster(
         ViolationContext(plugin, "Booster $id Global Queue Increment Effects")
     )
 
-
     fun getGuiItem(player: Player): ItemStack {
         return ItemStackBuilder(Items.lookup(config.getString("gui.item")))
             .setDisplayName(config.getFormattedString("gui.name"))
@@ -249,24 +249,7 @@ class Booster(
             .build()
     }
 
-    fun getFormattedTimeLeft(overrideTime: Int? = null): String {
-        val secLeft = overrideTime ?: secondsLeft
-
-        if (secLeft <= 0) {
-            return "00:00:00"
-        }
-
-        // if you've seen this code on the internet, no you haven't. shush
-        val seconds = secLeft % 3600 % 60
-        val minutes = floor(secLeft % 3600 / 60.0).toInt()
-        val hours = floor(secLeft / 3600.0).toInt()
-
-        val hh = (if (hours < 10) "0" else "") + hours
-        val mm = (if (minutes < 10) "0" else "") + minutes
-        val ss = (if (seconds < 10) "0" else "") + seconds
-
-        return "${hh}:${mm}:${ss}"
-    }
+    fun getFormattedTimeLeft(overrideTime: Int? = null): String = formatClock((overrideTime ?: secondsLeft).toLong())
 
     val guiRow = config.getInt("gui.position.row")
 
