@@ -1,0 +1,71 @@
+# Spanish text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  prefix: "&a&lBoosters&r &8» &r"
+  no-permission: "&c¡No tienes permiso para hacer esto!"
+  not-player: "&cEste comando solo puede usarlo un jugador"
+  invalid-command: "&c¡Subcomando desconocido!"
+  reloaded: "¡Recargado en %time%ms! %count% potenciadores cargados."
+
+  requires-player: "&c¡Debes indicar un jugador!"
+  invalid-player: "&c¡Jugador no válido!"
+  requires-booster: "&c¡Debes indicar un potenciador!"
+  invalid-booster: "&c¡Potenciador no válido!"
+  invalid-active-booster: "&c¡Ese potenciador no está activo ahora mismo!"
+  invalid-active-category: "&c¡Esa categoría no tiene potenciadores activos!"
+  gave-booster: "¡Se dio a %player% %booster% &fx%amount%!"
+  already-active: "&c¡Este potenciador ya está activo!"
+  dont-have: "&c¡No tienes ninguno de estos potenciadores! Consíguelos en &astore.ecomc.net"
+  cancelled: "Se cancelaron los potenciadores activos"
+  cancel-usage: "&cUso: /boosters cancel <all|booster <id>|category <id>> [silent]"
+  activated-booster: "¡%booster% activado durante %duration%!"
+  merged-booster: "¡%booster% combinado, nueva duración: %duration%!"
+  queued-booster: "¡%booster% en cola para activarse cuando termine el actual!"
+  denied-conditions: "&c¡No cumples las condiciones para activar este potenciador!"
+  requires-category: "&c¡Debes indicar una categoría!"
+  bossbar-enabled: "&a¡Barra de jefe visible!"
+  bossbar-disabled: "&c¡Barra de jefe oculta!"
+  expiry-warning: "&e¡%booster%&f termina en &e%time%&f!"
+
+no-currently-active: "&c¡No activo!"
+no-currently-active-list: "&c¡No hay ningún potenciador activo!"
+no-currently-active-ids-list: "Ninguno"
+active-placeholder: "&f¡Gracias, %player%&f, por activar %booster%&f!"
+console-displayname: "&cConsola"
+
+queue-format:
+    - "&a&lPotenciadores en cola de la categoría %category%&r &8» &r"
+    - ""
+    - "&b%number%&8) &f%booster% &8» &fActivado por %activator%&f, duración: &b%time%"
+    - ""
+    - "&e&o¡Usa &b/boosters queue %category% &epara ver esta página!"
+
+empty-queue-format:
+    - "&a&lPotenciadores en cola de la categoría %category%&r &8» &r"
+    - ""
+    - "&c¡No hay ningún potenciador en cola en esta categoría!"
+    - ""
+    - "&e&o¡Usa &b/boosters queue %category% &epara ver esta página!"
+
+configs:
+  config:
+    gui:
+      title: "Potenciadores (%page%/%max_page%)"
+      forwards-arrow:
+        item: "arrow name:\"&fPágina siguiente\""
+        item-inactive: "gray_dye name:\"&7Página siguiente\""
+      backwards-arrow:
+        item: "arrow name:\"&fPágina anterior\""
+        item-inactive: "gray_dye name:\"&7Página anterior\""

@@ -1,0 +1,71 @@
+# Turkish text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  prefix: "&a&lBoosters&r &8» &r"
+  no-permission: "&cBunu yapmak için iznin yok!"
+  not-player: "&cBu komut yalnızca bir oyuncu tarafından kullanılabilir"
+  invalid-command: "&cBilinmeyen alt komut!"
+  reloaded: "%time%ms içinde yeniden yüklendi! %count% güçlendirici yüklendi."
+
+  requires-player: "&cBir oyuncu belirtmelisin!"
+  invalid-player: "&cGeçersiz oyuncu!"
+  requires-booster: "&cBir güçlendirici belirtmelisin!"
+  invalid-booster: "&cGeçersiz güçlendirici!"
+  invalid-active-booster: "&cBu güçlendirici şu anda aktif değil!"
+  invalid-active-category: "&cBu kategoride aktif güçlendirici yok!"
+  gave-booster: "%player% adlı oyuncuya %booster% &fx%amount% verildi!"
+  already-active: "&cBu güçlendirici zaten aktif!"
+  dont-have: "&cBu güçlendiricilerden hiç yok! &astore.ecomc.net &cadresinden edinebilirsin"
+  cancelled: "Aktif güçlendiriciler iptal edildi"
+  cancel-usage: "&cKullanım: /boosters cancel <all|booster <id>|category <id>> [silent]"
+  activated-booster: "%booster% %duration% boyunca etkinleştirildi!"
+  merged-booster: "%booster% birleştirildi, yeni süre: %duration%!"
+  queued-booster: "%booster% sıraya alındı, mevcut olan bitince etkinleşecek!"
+  denied-conditions: "&cBu güçlendiriciyi etkinleştirme koşullarını karşılamıyorsun!"
+  requires-category: "&cBir kategori belirtmelisin!"
+  bossbar-enabled: "&aBoss çubuğu görünür!"
+  bossbar-disabled: "&cBoss çubuğu gizlendi!"
+  expiry-warning: "&e%booster%&f, &e%time%&f içinde sona eriyor!"
+
+no-currently-active: "&cAktif Değil!"
+no-currently-active-list: "&cAktif bir güçlendirici yok!"
+no-currently-active-ids-list: "Yok"
+active-placeholder: "&f%booster%&f güçlendiricisini etkinleştirdiğin için teşekkürler, %player%&f!"
+console-displayname: "&cKonsol"
+
+queue-format:
+    - "&a&l%category% kategorisindeki sıradaki güçlendiriciler&r &8» &r"
+    - ""
+    - "&b%number%&8) &f%booster% &8» &fEtkinleştiren: %activator%&f, süre: &b%time%"
+    - ""
+    - "&e&oBu sayfayı görmek için &b/boosters queue %category% &ekomutunu kullan!"
+
+empty-queue-format:
+    - "&a&l%category% kategorisindeki sıradaki güçlendiriciler&r &8» &r"
+    - ""
+    - "&cBu kategoride sırada bekleyen güçlendirici yok!"
+    - ""
+    - "&e&oBu sayfayı görmek için &b/boosters queue %category% &ekomutunu kullan!"
+
+configs:
+  config:
+    gui:
+      title: "Güçlendiriciler (%page%/%max_page%)"
+      forwards-arrow:
+        item: "arrow name:\"&fSonraki Sayfa\""
+        item-inactive: "gray_dye name:\"&7Sonraki Sayfa\""
+      backwards-arrow:
+        item: "arrow name:\"&fÖnceki Sayfa\""
+        item-inactive: "gray_dye name:\"&7Önceki Sayfa\""
