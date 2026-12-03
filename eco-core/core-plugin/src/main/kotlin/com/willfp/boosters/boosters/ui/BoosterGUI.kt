@@ -3,6 +3,7 @@ package com.willfp.boosters.boosters.ui
 import com.willfp.boosters.api.booster.ActivationResult
 import com.willfp.boosters.boosters.service.Booster
 import com.willfp.boosters.boosters.service.BoosterService
+import com.willfp.boosters.boosters.service.PlayerBoosterService
 import com.willfp.boosters.boosters.service.activation.ActivationService
 import org.bukkit.Sound
 import org.bukkit.entity.Player
@@ -30,6 +31,7 @@ import wiki.ecohub.ui.text.formatEco
 class BoosterGUI(
     private val plugin: EcoPlugin,
     private val boosters: BoosterService,
+    private val players: PlayerBoosterService,
     private val activation: ActivationService
 ) {
     @Volatile
@@ -109,7 +111,7 @@ class BoosterGUI(
             .addLoreLines(
                 settings.lore
                     .map {
-                        it.replace(oldValue = "%amount%", newValue = boosters.getAmount(player, booster).toString())
+                        it.replace(oldValue = "%amount%", newValue = players.getAmount(player, booster).toString())
                     }
                     .formatEco(player)
             )

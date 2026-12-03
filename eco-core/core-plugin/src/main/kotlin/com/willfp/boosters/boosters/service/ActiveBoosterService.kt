@@ -24,6 +24,17 @@ class ActiveBoosterService(
         return if (state.activeOf(resolved) == null) 0 else state.secondsLeft(resolved)
     }
 
+    override fun getProgress(booster: BoosterApi): Double = state.progress(resolve(booster))
+
+    override fun addTime(booster: BoosterApi, ticks: Int): Boolean {
+        val resolved = resolve(booster)
+        val active = state.activeOf(resolved) != null
+        if (active) {
+            state.increase(resolved, ticks)
+        }
+        return active
+    }
+
     override fun getActivator(booster: BoosterApi): OfflinePlayer? = state.activeOf(resolve(booster))?.player
 
     override fun cancel(booster: BoosterApi, silent: Boolean): Boolean = expiry.cancelBooster(booster.id, silent)

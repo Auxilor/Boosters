@@ -18,8 +18,6 @@ import org.bukkit.Bukkit
 import org.bukkit.entity.Player
 import wiki.ecohub.core.stdlib.NamedValue
 import wiki.ecohub.game.entity.player.PlayerUtils
-import wiki.ecohub.game.entity.toDispatcher
-import wiki.ecohub.rules.holder.EmptyProvidedHolder
 import wiki.ecohub.ui.text.formatClock
 import java.util.UUID
 
@@ -38,7 +36,7 @@ class ActivationService(
 
         val refusal = when {
             amount <= 0 -> ActivationResult.INSUFFICIENT_AMOUNT
-            !booster.rules.activationConditions.areMet(player.toDispatcher(), EmptyProvidedHolder) ->
+            !booster.meetsConditions(player) ->
                 ActivationResult.DENIED_CONDITIONS
 
             else -> null

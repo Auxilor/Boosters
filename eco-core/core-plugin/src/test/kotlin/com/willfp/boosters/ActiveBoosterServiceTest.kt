@@ -74,4 +74,27 @@ class ActiveBoosterServiceTest {
 
         assertEquals(listOf(booster), active.getActiveBoosters())
     }
+
+    @Test
+    fun `progress comes from state`() {
+        every { state.progress(booster) } returns 0.25
+
+        assertEquals(0.25, active.getProgress(booster))
+    }
+
+    @Test
+    fun `add time needs active`() {
+        every { state.activeOf(booster) } returns null
+
+        assertFalse(active.addTime(booster, ticks = 200))
+        verify(exactly = 0) { state.increase(any(), any(), any()) }
+    }
+
+    @Test
+    fun `add time extends active`() {
+        every { state.activeOf(booster) } returns ActivatedBooster(booster, null)
+
+        assertTrue(active.addTime(booster, ticks = 200))
+        verify { state.increase(booster, 200) }
+    }
 }

@@ -10,6 +10,16 @@ interface ActiveBoostersManager {
     /** 0 when [booster] is not active. */
     fun getSecondsRemaining(booster: Booster): Int
 
+    /** How much of [booster]'s time has passed, from 0 to 1; 0 when it is not active. */
+    fun getProgress(booster: Booster): Double
+
+    /**
+     * Adds [ticks] to [booster]'s time left, as merging another activation does, without firing an event.
+     *
+     * @return False when [booster] is not active.
+     */
+    fun addTime(booster: Booster, ticks: Int): Boolean
+
     /** Null when [booster] is not active, or the console activated it. */
     fun getActivator(booster: Booster): OfflinePlayer?
 

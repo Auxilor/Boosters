@@ -2,14 +2,13 @@ package com.willfp.boosters
 
 import com.willfp.boosters.api.BoostersApi
 import com.willfp.boosters.api.event.BoosterExpireEvent
-import com.willfp.boosters.api.booster.ActiveBoostersManager
-import com.willfp.boosters.api.booster.BoostersManager
 import com.willfp.boosters.boosters.integration.BoosterLoader
 import com.willfp.boosters.boosters.integration.BoosterPlaceholders
 import com.willfp.boosters.boosters.integration.BoosterSettings
 import com.willfp.boosters.boosters.service.ActiveBoosterService
 import com.willfp.boosters.boosters.service.Booster
 import com.willfp.boosters.boosters.service.BoosterService
+import com.willfp.boosters.boosters.service.PlayerBoosterService
 import com.willfp.boosters.boosters.service.activation.ActivationService
 import com.willfp.boosters.boosters.service.activation.BoosterEffectRunner
 import com.willfp.boosters.boosters.service.expiry.BoosterTicker
@@ -24,7 +23,9 @@ import com.willfp.boosters.boosters.service.state.PlayerBoosterStore
 import com.willfp.boosters.boosters.ui.BoosterBossBars
 import com.willfp.boosters.boosters.ui.BoosterGUI
 import com.willfp.boosters.boosters.ui.ExpiryWarningMessages
+import com.willfp.boosters.commands.BoosterCommandServices
 import com.willfp.boosters.commands.boostersCommand
+import com.willfp.boosters.core.api.BoostersServices
 import com.willfp.boosters.core.error.LoadReport
 import com.willfp.boosters.core.event.BukkitEventDispatcher
 import com.willfp.boosters.core.lifecycle.LifecycleManager
@@ -62,7 +63,8 @@ class BoostersPlugin : EcoPlugin() {
     private val queue = BoosterQueueService(queueStore, { isUsingLocalStorage }, logger)
     private val effects = BoosterEffectRunner(this)
     private val activation = ActivationService(state, players, queue, effects, settings, BukkitEventDispatcher)
-    private val boosterService = BoosterService(boosters, state, players, activation)
+    private val boosterService = BoosterService(boosters, state, activation)
+    private val playerService = PlayerBoosterService(players, boosterService::resolve)
 
     private val bossBars = BoosterBossBars(this, state, players)
     private val warningMessages = ExpiryWarningMessages(this, state, settings)
@@ -94,12 +96,13 @@ class BoostersPlugin : EcoPlugin() {
 
     private val activeBoosters = ActiveBoosterService(state, expiry, queue, boosterService::resolve)
 
-    private val api = object : BoostersApi {
-        override val boosters: BoostersManager = boosterService
-        override val active: ActiveBoostersManager = activeBoosters
-    }
+    private val api = BoostersServices(
+        boosters = boosterService,
+        players = playerService,
+        active = activeBoosters
+    )
 
-    private val gui = BoosterGUI(this, boosterService, activation)
+    private val gui = BoosterGUI(this, boosterService, playerService, activation)
 
     override fun loadConfigCategories(): List<NativeConfigCategory> = listOf(boosters)
 
@@ -142,7 +145,11 @@ class BoostersPlugin : EcoPlugin() {
     }
 
     override fun loadPluginCommands(): List<EcoCommand> = listOf(
-        boostersCommand(boosterService, activeBoosters, activation, gui, bossBars)
+        boostersCommand(
+            BoosterCommandServices(boosterService, playerService, activeBoosters, activation),
+            gui,
+            bossBars
+        )
     )
 
     override fun getCustomCharts() = listOf(
