@@ -1,15 +1,19 @@
 package com.willfp.boosters.libreforge
 
-import com.willfp.boosters.boosters.Boosters
-import com.willfp.eco.core.config.interfaces.Config
-import com.willfp.libreforge.ArgType
-import com.willfp.libreforge.Dispatcher
-import com.willfp.libreforge.NoCompileData
-import com.willfp.libreforge.ProvidedHolder
-import com.willfp.libreforge.arguments
-import com.willfp.libreforge.conditions.Condition
+import com.willfp.boosters.boosters.service.ActiveBoosterService
+import com.willfp.boosters.boosters.service.BoosterService
+import wiki.ecohub.config.ArgType
+import wiki.ecohub.config.Config
+import wiki.ecohub.config.arguments
+import wiki.ecohub.core.registry.NoCompileData
+import wiki.ecohub.rules.condition.Condition
+import wiki.ecohub.rules.holder.Dispatcher
+import wiki.ecohub.rules.holder.ProvidedHolder
 
-object ConditionIsBoosterActive : Condition<NoCompileData>("is_booster_active") {
+class ConditionIsBoosterActive(
+    private val boosters: BoosterService,
+    private val active: ActiveBoosterService
+) : Condition<NoCompileData>("is_booster_active") {
     override val description = "Passes when the specified booster is currently active."
 
     override val categories = setOf("world")
@@ -29,7 +33,5 @@ object ConditionIsBoosterActive : Condition<NoCompileData>("is_booster_active") 
         config: Config,
         holder: ProvidedHolder,
         compileData: NoCompileData
-    ): Boolean {
-        return Boosters.getByID(config.getString("booster"))?.active != null
-    }
+    ): Boolean = boosters.getBooster(config.getString("booster"))?.let { active.isActive(it) } == true
 }

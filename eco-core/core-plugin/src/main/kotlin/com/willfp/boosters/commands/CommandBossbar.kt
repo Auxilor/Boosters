@@ -1,34 +1,19 @@
 package com.willfp.boosters.commands
 
-import com.willfp.boosters.bossBarManager
-import com.willfp.boosters.plugin
-import com.willfp.boosters.toggleBossBarVisibility
-import com.willfp.eco.core.command.impl.Subcommand
+import com.willfp.boosters.boosters.service.PlayerBoosterService
+import com.willfp.boosters.boosters.ui.BoosterBossBars
 import org.bukkit.command.CommandSender
-import org.bukkit.entity.Player
+import wiki.ecohub.core.command.CommandBuilder
+import wiki.ecohub.core.command.toggleSubcommand
 
-object CommandBossbar : Subcommand(
-    plugin,
-    "bossbar",
-    "boosters.command.bossbar",
-    false
-) {
-    override fun onExecute(sender: CommandSender, args: List<String>) {
-        val player = sender as? Player
-
-        if (player == null) {
-            sender.sendMessage(plugin.langYml.getMessage("not-player"))
-            return
-        }
-
-        val isVisible = player.toggleBossBarVisibility()
-        bossBarManager.render()
-
-        if (isVisible) {
-            player.sendMessage(plugin.langYml.getMessage("bossbar-enabled"))
-        } else {
-            player.sendMessage(plugin.langYml.getMessage("bossbar-disabled"))
-        }
+internal fun CommandBuilder<CommandSender>.bossbarCommand(players: PlayerBoosterService, bossBars: BoosterBossBars) {
+    toggleSubcommand(
+        name = "bossbar",
+        permission = "boosters.command.bossbar",
+        toggle = players.bossBarVisibility,
+        enabledKey = "bossbar-enabled",
+        disabledKey = "bossbar-disabled"
+    ) {
+        bossBars.render()
     }
 }
-
