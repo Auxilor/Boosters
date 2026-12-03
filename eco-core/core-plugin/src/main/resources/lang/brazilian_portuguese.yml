@@ -64,8 +64,10 @@ configs:
     gui:
       title: "Boosters (%page%/%max_page%)"
       forwards-arrow:
-        name: "&fPróxima página"
-        item-inactive: "gray_dye name:\"&7Próxima página\""
+        name:
+          active: "&fPróxima página"
+          inactive: "&7Próxima página"
       backwards-arrow:
-        name: "&fPágina anterior"
-        item-inactive: "gray_dye name:\"&7Página anterior\""
+        name:
+          active: "&fPágina anterior"
+          inactive: "&7Página anterior"
