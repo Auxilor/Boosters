@@ -1,41 +1,43 @@
 package com.willfp.boosters.commands
 
-import com.willfp.boosters.activateBooster
-import com.willfp.boosters.activateBoosterConsole
-import com.willfp.boosters.boosters.Boosters
-import org.bukkit.Bukkit
+import com.willfp.boosters.boosters.service.BoosterService
+import com.willfp.boosters.boosters.service.activation.ActivationService
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 import wiki.ecohub.core.command.CommandBuilder
+import wiki.ecohub.ui.text.formatClock
 
 private const val TICKS_PER_SECOND = 20
 
-internal fun CommandBuilder<CommandSender>.activateCommand() = subcommand(
+internal fun CommandBuilder<CommandSender>.activateCommand(
+    boosters: BoosterService,
+    activation: ActivationService
+) = subcommand(
     name = "activate",
     permission = "boosters.command.activate"
 ) {
     executes {
         val booster = argument(index = 0, missingKey = "requires-booster", invalidKey = "invalid-booster") {
-            Boosters.getByID(it.lowercase())
+            boosters.getBooster(it.lowercase())
         }
         val player = sender as? Player
 
         val result = if (player == null) {
-            Bukkit.getServer().activateBoosterConsole(booster)
+            activation.activateAsConsole(booster)
         } else {
-            player.activateBooster(booster)
+            activation.activate(player, booster)
         }
 
         reply(
             result.result.langString,
             "booster" to booster.name,
-            "duration" to booster.getFormattedTimeLeft(result.duration.toInt() / TICKS_PER_SECOND)
+            "duration" to formatClock((result.duration.toInt() / TICKS_PER_SECOND).toLong())
         )
     }
 
     completes {
         if (args.size == 1) {
-            Boosters.values().map { it.id.key }
+            boosters.getBoosters().map { it.id }
         } else {
             emptyList()
         }

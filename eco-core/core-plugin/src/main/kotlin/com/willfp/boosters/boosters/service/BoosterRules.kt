@@ -1,0 +1,13 @@
+package com.willfp.boosters.boosters.service
+
+import com.willfp.boosters.boosters.model.BoosterGrouping
+import wiki.ecohub.rules.condition.ConditionList
+
+class BoosterRules(
+    val grouping: BoosterGrouping,
+    /** Ticks. */
+    val duration: Int,
+    val disabledWorlds: List<String>,
+    val expiryWarningEnabled: Boolean,
+    val activationConditions: ConditionList
+)

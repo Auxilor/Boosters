@@ -1,7 +1,6 @@
 package com.willfp.boosters.commands
 
-import com.willfp.boosters.boosters.Boosters
-import com.willfp.boosters.incrementBoosters
+import com.willfp.boosters.boosters.service.BoosterService
 import org.bukkit.command.CommandSender
 import wiki.ecohub.core.command.CommandBuilder
 import wiki.ecohub.game.entity.player.findKnownPlayer
@@ -11,20 +10,20 @@ private val amountCompletions = listOf("1", "2", "3", "4", "5", "10")
 
 private const val AMOUNT_ARGS = 3
 
-internal fun CommandBuilder<CommandSender>.giveCommand() = subcommand(
+internal fun CommandBuilder<CommandSender>.giveCommand(boosters: BoosterService) = subcommand(
     name = "give",
     permission = "boosters.command.give"
 ) {
     executes {
         val playerName = argument(0, "requires-player")
         val booster = argument(index = 1, missingKey = "requires-booster", invalidKey = "invalid-booster") {
-            Boosters.getByID(it.lowercase())
+            boosters.getBooster(it.lowercase())
         }
-        val amount = intOrDefault(2, 1)
+        val amount = intOrDefault(index = 2, default = 1)
 
         val player = findKnownPlayer(playerName) ?: fail("invalid-player")
 
-        player.incrementBoosters(booster, amount)
+        boosters.giveBoosters(player, booster, amount)
 
         sender.sendMessage(
             plugin.langYml.getMessage("gave-booster", StringUtils.FormatOption.WITHOUT_PLACEHOLDERS)
@@ -37,7 +36,7 @@ internal fun CommandBuilder<CommandSender>.giveCommand() = subcommand(
     completes {
         when (args.size) {
             1 -> playerNames()
-            2 -> Boosters.values().map { it.id.key }
+            2 -> boosters.getBoosters().map { it.id }
             AMOUNT_ARGS -> amountCompletions
             else -> emptyList()
         }

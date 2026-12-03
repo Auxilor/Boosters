@@ -1,0 +1,102 @@
+package com.willfp.boosters.boosters.service.expiry
+
+import com.willfp.boosters.boosters.integration.BoosterSettings
+import com.willfp.boosters.boosters.service.Booster
+import com.willfp.boosters.boosters.service.activation.ActivationService
+import com.willfp.boosters.boosters.service.activation.BoosterEffectRunner
+import com.willfp.boosters.boosters.service.queue.BoosterQueueService
+import com.willfp.boosters.boosters.service.state.BoosterStateStore
+
+/** Ends boosters, when their time runs out or when cancelled, and starts the next queued one. */
+class ExpiryService(
+    private val state: BoosterStateStore,
+    private val queue: BoosterQueueService,
+    private val activation: ActivationService,
+    private val effects: BoosterEffectRunner,
+    private val settings: BoosterSettings,
+    private val listener: ExpiryListener
+) {
+    private val warnings = ExpiryWarningTracker(
+        ticksLeft = { state.secondsLeft(it) * TICKS_PER_SECOND },
+        thresholds = { settings.expiryWarningIntervals },
+        warn = listener::onWarning
+    )
+
+    fun clearWarnings() {
+        warnings.clear()
+    }
+
+    fun tick(boosters: Collection<Booster>): Unit = synchronized(state.lock) {
+        for (booster in boosters) {
+            if (state.activeOf(booster) == null) {
+                continue
+            }
+
+            if (state.secondsLeft(booster) > 0) {
+                warnings.tick(booster)
+            } else if (settings.isAuthority) {
+                expire(booster, silent = false)
+                activateNext(booster)
+            }
+        }
+    }
+
+    fun cancelAll(silent: Boolean): Unit = synchronized(state.lock) {
+        for (active in state.activeBoosters()) {
+            expire(active.booster, silent)
+        }
+
+        queue.clear()
+    }
+
+    /** @return False when no active booster has [id]. */
+    fun cancelBooster(id: String, silent: Boolean): Boolean = synchronized(state.lock) {
+        val target = state.activeBoosters().firstOrNull { it.booster.id.equals(id, ignoreCase = true) }
+            ?: return false
+
+        expire(target.booster, silent)
+        activateNext(target.booster)
+        return true
+    }
+
+    /** @return False when no active booster is in [category]. */
+    fun cancelCategory(category: String, silent: Boolean): Boolean = synchronized(state.lock) {
+        val targets = state.activeBoosters().filter { it.booster.category.equals(category, ignoreCase = true) }
+
+        if (targets.isEmpty()) {
+            return false
+        }
+
+        for (target in targets) {
+            expire(target.booster, silent)
+        }
+
+        queue.clearCategory(category)
+        return true
+    }
+
+    private fun expire(booster: Booster, silent: Boolean) {
+        if (!silent) {
+            effects.runExpiry(booster, settings.expireSound)
+        }
+
+        listener.onExpired(booster)
+        warnings.remove(booster)
+        state.expire(booster)
+    }
+
+    private fun activateNext(previous: Booster) {
+        activation.activateQueued(queue.pop(previous) ?: return)
+    }
+
+    private companion object {
+        const val TICKS_PER_SECOND = 20
+    }
+}
+
+/** What shows expiry to players: warnings as a booster nears its end, and the end itself. */
+interface ExpiryListener {
+    fun onWarning(booster: Booster)
+
+    fun onExpired(booster: Booster)
+}

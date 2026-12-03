@@ -1,4 +1,4 @@
-package com.willfp.boosters.boosters
+package com.willfp.boosters.api.booster
 
 enum class ActivationResult(val langString: String) {
     ACTIVATED("activated-booster"),
@@ -7,12 +7,3 @@ enum class ActivationResult(val langString: String) {
     DENIED_CONDITIONS("denied-conditions"),
     INSUFFICIENT_AMOUNT("dont-have")
 }
-
-open class BoosterActivationResult(
-    val result: ActivationResult,
-    val duration: Long
-)
-
-object EmptyBoosterActivationResult: BoosterActivationResult(
-    ActivationResult.ACTIVATED, 0L
-)

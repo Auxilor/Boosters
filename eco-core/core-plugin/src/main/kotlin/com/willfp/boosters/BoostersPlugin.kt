@@ -1,158 +1,141 @@
 package com.willfp.boosters
 
-import com.willfp.boosters.boosters.Booster
-import com.willfp.boosters.boosters.BoosterExpiryWarnings
-import com.willfp.boosters.boosters.BoosterQueue
-import com.willfp.boosters.boosters.Boosters
-import com.willfp.boosters.boosters.activeBoosters
-import com.willfp.boosters.boosters.boosterLock
-import com.willfp.boosters.boosters.expireBooster
-import com.willfp.boosters.boosters.refreshBoosterData
-import com.willfp.boosters.boosters.scanForBoosters
+import com.willfp.boosters.api.BoostersApi
+import com.willfp.boosters.api.booster.BoostersManager
+import com.willfp.boosters.boosters.integration.BoosterLoader
+import com.willfp.boosters.boosters.integration.BoosterPlaceholders
+import com.willfp.boosters.boosters.integration.BoosterSettings
+import com.willfp.boosters.boosters.service.Booster
+import com.willfp.boosters.boosters.service.BoosterService
+import com.willfp.boosters.boosters.service.activation.ActivationService
+import com.willfp.boosters.boosters.service.activation.BoosterEffectRunner
+import com.willfp.boosters.boosters.service.expiry.BoosterTicker
+import com.willfp.boosters.boosters.service.expiry.ExpiryListener
+import com.willfp.boosters.boosters.service.expiry.ExpiryService
+import com.willfp.boosters.boosters.service.queue.BoosterQueueService
+import com.willfp.boosters.boosters.service.queue.QueueStore
+import com.willfp.boosters.boosters.service.state.BoosterStateStore
+import com.willfp.boosters.boosters.service.state.BoosterSync
+import com.willfp.boosters.boosters.service.state.PlayerBoosterStore
+import com.willfp.boosters.boosters.ui.BoosterBossBars
+import com.willfp.boosters.boosters.ui.BoosterGUI
+import com.willfp.boosters.boosters.ui.ExpiryWarningMessages
 import com.willfp.boosters.commands.boostersCommand
-import com.willfp.boosters.libreforge.ConditionIsBoosterActive
-import org.bukkit.Bukkit
+import com.willfp.boosters.core.error.LoadReport
+import com.willfp.boosters.core.lifecycle.LifecycleManager
+import com.willfp.boosters.core.persistence.BoosterDataKeys
+import com.willfp.boosters.core.placeholders.PlaceholderRegistrar
+import com.willfp.boosters.core.registry.ConfigDrivenRegistry
+import com.willfp.boosters.libreforge.LibreforgeRegistrations
+import org.bukkit.plugin.ServicePriority
+import wiki.ecohub.config.LegacyLocation
 import wiki.ecohub.config.category.NativeConfigCategory
 import wiki.ecohub.core.command.EcoCommand
 import wiki.ecohub.core.plugin.EcoPlugin
-import wiki.ecohub.core.scheduler.EcoTask
 import wiki.ecohub.provider.metrics.EcoMetricsChart
-import wiki.ecohub.rules.condition.Conditions
-import wiki.ecohub.rules.holder.SimpleProvidedHolder
 import wiki.ecohub.rules.holder.registerGenericHolderProvider
 
-internal lateinit var plugin: BoostersPlugin
-    private set
-
-internal lateinit var bossBarManager: BoosterBossBarManager
-    private set
-
+/** Composition root: wiring only. */
 class BoostersPlugin : EcoPlugin() {
-    private var tickTask: EcoTask? = null
-    private var syncTask: EcoTask? = null
+    private val report = LoadReport().apply { quiet = true }
+    private val placeholderRegistrar = PlaceholderRegistrar(this)
+    private val dataKeys = BoosterDataKeys(this)
+    private val settings = BoosterSettings(this)
 
-    @Volatile
-    private var isAuthority = true
+    private val boosters = ConfigDrivenRegistry<Booster>(
+        id = "booster",
+        directory = "boosters",
+        displayName = "boosters",
+        loader = BoosterLoader(this, dataKeys),
+        report = report,
+        legacyLocation = LegacyLocation(filename = "boosters.yml", section = "boosters")
+    )
 
-    init {
-        plugin = this
-        bossBarManager = BoosterBossBarManager()
-    }
+    private val state = BoosterStateStore(logger)
+    private val players = PlayerBoosterStore(dataKeys)
+    private val queueStore = QueueStore(dataKeys, boosters::find, logger)
+    private val queue = BoosterQueueService(queueStore, { isUsingLocalStorage }, logger)
+    private val effects = BoosterEffectRunner(this)
+    private val activation = ActivationService(state, players, queue, effects, settings)
+    private val boosterService = BoosterService(boosters, state, players, activation, queue)
 
-    override fun loadConfigCategories(): List<NativeConfigCategory> {
-        return listOf(
-            Boosters
+    private val bossBars = BoosterBossBars(this, state, players)
+    private val warningMessages = ExpiryWarningMessages(this, state, settings)
+
+    private val expiry = ExpiryService(
+        state,
+        queue,
+        activation,
+        effects,
+        settings,
+        object : ExpiryListener {
+            override fun onWarning(booster: Booster) = warningMessages.send(booster)
+
+            override fun onExpired(booster: Booster) = bossBars.clearFor(booster)
+        }
+    )
+
+    private val lifecycle = LifecycleManager(
+        this,
+        listOf(
+            BoosterTicker(boosterService::getBoosters, expiry) { bossBars.render() },
+            BoosterSync(this, boosterService::getBoosters, state, queueStore, queue, settings)
         )
+    )
+
+    private val api = object : BoostersApi {
+        override val boosters: BoostersManager = boosterService
     }
+
+    private val gui = BoosterGUI(this, boosterService, activation)
+
+    override fun loadConfigCategories(): List<NativeConfigCategory> = listOf(boosters)
 
     override fun handleEnable() {
-        Conditions.register(ConditionIsBoosterActive)
-
-        registerGenericHolderProvider { dispatcher ->
-            Bukkit.getServer().activeBoosters.map { it.booster }
-                .filterNot { booster -> dispatcher.location?.world?.let { booster.isDisabledIn(it) } ?: false }
-                .map { SimpleProvidedHolder(it) }
-        }
+        LibreforgeRegistrations(boosterService).register()
+        registerGenericHolderProvider { dispatcher -> boosterService.holders(dispatcher) }
+        server.servicesManager.register(BoostersApi::class.java, api, this, ServicePriority.Normal)
     }
 
     override fun handleReload() {
-        BoosterQueue.saveQueue()
-        bossBarManager.clearAll()
-        BoosterExpiryWarnings.clear()
-        BoosterQueue.loadQueue()
+        placeholderRegistrar.registerAll(listOf(BoosterPlaceholders(boosterService, state)))
+        gui.update()
 
-        val usesLocalStorage = configYml.getBool("use-local-storage")
-        isAuthority = usesLocalStorage || configYml.getBoolOrNull("booster-authority") != false
+        queue.save()
+        bossBars.clearAll()
+        expiry.clearWarnings()
+        queue.load()
 
-        tickTask?.cancel()
-        tickTask = this.scheduler.global().runTimer(20L, 20L) {
-            synchronized(boosterLock) {
-                tickBoosters()
-            }
+        lifecycle.restart()
 
-            bossBarManager.render()
+        scheduler.global().runLater(3) {
+            state.scan(boosterService.getBoosters())
+            bossBars.render()
         }
 
-        syncTask?.cancel()
-        syncTask = if (usesLocalStorage) {
-            null
-        } else {
-            this.scheduler.async().runTimer(SYNC_INTERVAL, SYNC_INTERVAL) {
-                Bukkit.getServer().refreshBoosterData()
-                BoosterQueue.refreshQueueData()
-
-                this.scheduler.global().run {
-                    Bukkit.getServer().scanForBoosters()
-                    BoosterQueue.syncQueue()
-                }
-            }
+        if (!report.quiet) {
+            logger.info(report.summary())
         }
-
-        // Just run it later enough
-        this.scheduler.global().runLater(3) {
-            Bukkit.getServer().scanForBoosters()
-            bossBarManager.render()
-        }
+        report.reset()
     }
 
-    private fun tickBoosters() {
-        for (booster in Boosters.values()) {
-            if (booster.active == null) {
-                continue
-            }
-
-            if (booster.secondsLeft > 0) {
-                BoosterExpiryWarnings.tick(booster)
-            } else if (isAuthority) {
-                expire(booster)
-            }
-        }
-    }
-
-    private fun expire(booster: Booster) {
-        booster.runExpiryEffects()
-
-        bossBarManager.clearFor(booster)
-        BoosterExpiryWarnings.remove(booster)
-        Bukkit.getServer().expireBooster(booster)
-
-        // Check the queue
-
-        val queued = BoosterQueue.popBooster(booster) ?: return
-        val activator = queued.activator
-
-        if (activator == serverUUID) {
-            Bukkit.getServer().activateQueuedBoosterConsole(
-                queued.booster,
-                queued.duration.toLong()
-            )
-        } else {
-            val player = Bukkit.getOfflinePlayer(activator)
-            player.activateQueuedBooster(
-                queued.booster,
-                queued.duration.toLong()
-            )
-        }
+    override fun handleAfterLoad() {
+        report.quiet = false
     }
 
     override fun handleDisable() {
-        tickTask?.cancel()
-        tickTask = null
-        syncTask?.cancel()
-        syncTask = null
-        bossBarManager.clearAll()
-        BoosterQueue.saveQueue()
+        lifecycle.stop()
+        bossBars.clearAll()
+        queue.save()
     }
 
-    override fun loadPluginCommands(): List<EcoCommand> {
-        return listOf(
-            boostersCommand()
-        )
-    }
+    override fun loadPluginCommands(): List<EcoCommand> = listOf(
+        boostersCommand(boosterService, activation, expiry, gui, bossBars)
+    )
 
     override fun getCustomCharts() = listOf(
-        EcoMetricsChart.SingleLine("total_boosters") { Boosters.values().size },
-        EcoMetricsChart.SingleLine("active_boosters") { Bukkit.getServer().activeBoosters.size },
+        EcoMetricsChart.SingleLine("total_boosters") { boosterService.getBoosters().size },
+        EcoMetricsChart.SingleLine("active_boosters") { state.activeBoosters().size },
         EcoMetricsChart.SimplePie("use_local_storage") {
             if (configYml.getBool("use-local-storage")) "local" else "shared"
         },
@@ -169,8 +152,4 @@ class BoostersPlugin : EcoPlugin() {
             if (configYml.getBool("sounds.expiry-warning.enabled")) "enabled" else "disabled"
         }
     )
-
-    private companion object {
-        const val SYNC_INTERVAL = 100L
-    }
 }
