@@ -120,9 +120,10 @@ class BoosterGUI(
         val player = PlayerUtils.tryAsPlayer(event.whoClicked) ?: return@SlotHandler
 
         val activationResult = activation.activate(player, booster)
+        val langKey = activationResult.result.langKey ?: return@SlotHandler
 
         player.sendMessage(
-            plugin.langYml.getMessage(activationResult.result.langString)
+            plugin.langYml.getMessage(langKey)
                 .replace(oldValue = "%booster%", newValue = booster.name)
                 .replace(
                     oldValue = "%duration%",

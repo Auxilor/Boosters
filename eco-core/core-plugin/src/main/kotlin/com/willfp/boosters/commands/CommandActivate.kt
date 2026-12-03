@@ -2,6 +2,7 @@ package com.willfp.boosters.commands
 
 import com.willfp.boosters.boosters.service.BoosterService
 import com.willfp.boosters.boosters.service.activation.ActivationService
+import com.willfp.boosters.boosters.ui.langKey
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 import wiki.ecohub.core.command.CommandBuilder
@@ -28,11 +29,15 @@ internal fun CommandBuilder<CommandSender>.activateCommand(
             activation.activate(player, booster)
         }
 
-        reply(
-            result.result.langString,
-            "booster" to booster.name,
-            "duration" to formatClock((result.duration.toInt() / TICKS_PER_SECOND).toLong())
-        )
+        val langKey = result.result.langKey
+
+        if (langKey != null) {
+            reply(
+                langKey,
+                "booster" to booster.name,
+                "duration" to formatClock((result.duration.toInt() / TICKS_PER_SECOND).toLong())
+            )
+        }
     }
 
     completes {

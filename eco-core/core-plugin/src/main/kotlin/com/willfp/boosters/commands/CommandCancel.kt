@@ -1,7 +1,7 @@
 package com.willfp.boosters.commands
 
+import com.willfp.boosters.boosters.service.ActiveBoosterService
 import com.willfp.boosters.boosters.service.BoosterService
-import com.willfp.boosters.boosters.service.expiry.ExpiryService
 import org.bukkit.command.CommandSender
 import wiki.ecohub.core.command.CommandBuilder
 import wiki.ecohub.core.command.CommandContext
@@ -13,8 +13,8 @@ private val silentCompletions = listOf("silent")
 private const val SILENT_ARGS = 3
 
 internal fun CommandBuilder<CommandSender>.cancelCommand(
-    expiry: ExpiryService,
-    boosters: BoosterService
+    boosters: BoosterService,
+    active: ActiveBoosterService
 ) = subcommand(
     name = "cancel",
     permission = "boosters.command.cancel"
@@ -22,18 +22,18 @@ internal fun CommandBuilder<CommandSender>.cancelCommand(
     executes {
         when (argument(0, "cancel-usage").lowercase()) {
             "all" -> {
-                expiry.cancelAll(isSilent(1))
+                active.cancelAll(isSilent(1))
             }
             "booster" -> {
                 val boosterId = argument(1, "requires-booster").lowercase()
-                if (!expiry.cancelBooster(boosterId, isSilent(2))) {
+                if (boosters.getBooster(boosterId)?.let { active.cancel(it, isSilent(2)) } != true) {
                     fail("invalid-active-booster")
                 }
             }
 
             "category" -> {
                 val categoryId = argument(1, "requires-category").lowercase()
-                if (!expiry.cancelCategory(categoryId, isSilent(2))) {
+                if (!active.cancelCategory(categoryId, isSilent(2))) {
                     fail("invalid-active-category")
                 }
             }
@@ -49,17 +49,17 @@ internal fun CommandBuilder<CommandSender>.cancelCommand(
     completes {
         when {
             args.size == 1 -> modes
-            args.size == 2 -> secondArgCompletions(boosters, args[0].lowercase())
+            args.size == 2 -> secondArgCompletions(active, args[0].lowercase())
             args.size == SILENT_ARGS && args[0].lowercase() in listOf("booster", "category") -> silentCompletions
             else -> emptyList()
         }
     }
 }
 
-private fun secondArgCompletions(boosters: BoosterService, mode: String): List<String> = when (mode) {
+private fun secondArgCompletions(active: ActiveBoosterService, mode: String): List<String> = when (mode) {
     "all" -> silentCompletions
-    "booster" -> boosters.getActiveBoosters().map { it.id }
-    "category" -> boosters.getActiveBoosters().mapNotNull { it.category }.distinct()
+    "booster" -> active.getActiveBoosters().map { it.id }
+    "category" -> active.getActiveBoosters().mapNotNull { it.category }.distinct()
     else -> emptyList()
 }
 

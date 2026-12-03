@@ -1,5 +1,6 @@
 package com.willfp.boosters.boosters.service.expiry
 
+import com.willfp.boosters.api.event.BoosterExpireEvent.Reason
 import com.willfp.boosters.boosters.integration.BoosterSettings
 import com.willfp.boosters.boosters.service.Booster
 import com.willfp.boosters.boosters.service.activation.ActivationService
@@ -14,12 +15,12 @@ class ExpiryService(
     private val activation: ActivationService,
     private val effects: BoosterEffectRunner,
     private val settings: BoosterSettings,
-    private val listener: ExpiryListener
+    private val listeners: List<ExpiryListener>
 ) {
     private val warnings = ExpiryWarningTracker(
         ticksLeft = { state.secondsLeft(it) * TICKS_PER_SECOND },
         thresholds = { settings.expiryWarningIntervals },
-        warn = listener::onWarning
+        warn = { booster -> listeners.forEach { it.onWarning(booster) } }
     )
 
     fun clearWarnings() {
@@ -35,7 +36,7 @@ class ExpiryService(
             if (state.secondsLeft(booster) > 0) {
                 warnings.tick(booster)
             } else if (settings.isAuthority) {
-                expire(booster, silent = false)
+                expire(booster, silent = false, Reason.EXPIRED)
                 activateNext(booster)
             }
         }
@@ -43,7 +44,7 @@ class ExpiryService(
 
     fun cancelAll(silent: Boolean): Unit = synchronized(state.lock) {
         for (active in state.activeBoosters()) {
-            expire(active.booster, silent)
+            expire(active.booster, silent, Reason.CANCELLED)
         }
 
         queue.clear()
@@ -54,7 +55,7 @@ class ExpiryService(
         val target = state.activeBoosters().firstOrNull { it.booster.id.equals(id, ignoreCase = true) }
             ?: return false
 
-        expire(target.booster, silent)
+        expire(target.booster, silent, Reason.CANCELLED)
         activateNext(target.booster)
         return true
     }
@@ -68,21 +69,21 @@ class ExpiryService(
         }
 
         for (target in targets) {
-            expire(target.booster, silent)
+            expire(target.booster, silent, Reason.CANCELLED)
         }
 
         queue.clearCategory(category)
         return true
     }
 
-    private fun expire(booster: Booster, silent: Boolean) {
+    private fun expire(booster: Booster, silent: Boolean, reason: Reason) {
         if (!silent) {
             effects.runExpiry(booster, settings.expireSound)
         }
 
-        listener.onExpired(booster)
         warnings.remove(booster)
         state.expire(booster)
+        listeners.forEach { it.onExpired(booster, reason) }
     }
 
     private fun activateNext(previous: Booster) {
@@ -94,9 +95,9 @@ class ExpiryService(
     }
 }
 
-/** What shows expiry to players: warnings as a booster nears its end, and the end itself. */
+/** Told about warnings as a booster nears its end, and about the end itself, after its state is cleared. */
 interface ExpiryListener {
-    fun onWarning(booster: Booster)
+    fun onWarning(booster: Booster) {}
 
-    fun onExpired(booster: Booster)
+    fun onExpired(booster: Booster, reason: Reason)
 }

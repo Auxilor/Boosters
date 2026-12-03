@@ -1,6 +1,8 @@
 package com.willfp.boosters.boosters.service.activation
 
 import com.willfp.boosters.api.booster.ActivationResult
+import com.willfp.boosters.api.event.BoosterActivateEvent
+import com.willfp.boosters.api.event.BoosterStartEvent
 import com.willfp.boosters.boosters.integration.BoosterSettings
 import com.willfp.boosters.boosters.model.ActivationOutcome
 import com.willfp.boosters.boosters.model.ActivationPlan
@@ -11,6 +13,7 @@ import com.willfp.boosters.boosters.service.queue.QueuedBooster
 import com.willfp.boosters.boosters.service.state.ActivatedBooster
 import com.willfp.boosters.boosters.service.state.BoosterStateStore
 import com.willfp.boosters.boosters.service.state.PlayerBoosterStore
+import com.willfp.boosters.core.event.EventDispatcher
 import org.bukkit.Bukkit
 import org.bukkit.entity.Player
 import wiki.ecohub.core.stdlib.NamedValue
@@ -26,7 +29,8 @@ class ActivationService(
     private val players: PlayerBoosterStore,
     private val queue: BoosterQueueService,
     private val effects: BoosterEffectRunner,
-    private val settings: BoosterSettings
+    private val settings: BoosterSettings,
+    private val events: EventDispatcher
 ) {
     /** Uses one of [player]'s boosters. */
     fun activate(player: Player, booster: Booster): BoosterActivationResult = synchronized(state.lock) {
@@ -40,13 +44,15 @@ class ActivationService(
             else -> null
         }
 
-        if (refusal != null) {
-            return BoosterActivationResult(refusal, -1)
+        val planned = plan(booster)
+
+        if (refusal != null || !events.dispatch(planned.event(player))) {
+            return BoosterActivationResult(refusal ?: ActivationResult.CANCELLED, -1)
         }
 
         players.setAmount(player, booster, amount - 1)
+        enqueueIfQueued(planned, player.uniqueId)
 
-        val planned = plan(booster, player.uniqueId)
         val chains = booster.chains.forOutcome(planned.plan.outcome)
         val placeholders = placeholders(player.name, planned.plan.durationTicks)
 
@@ -59,8 +65,15 @@ class ActivationService(
 
     /** Activates [booster] for free, as the console. */
     fun activateAsConsole(booster: Booster): BoosterActivationResult = synchronized(state.lock) {
+        val planned = plan(booster)
+
+        if (!events.dispatch(planned.event(null))) {
+            return BoosterActivationResult(ActivationResult.CANCELLED, -1)
+        }
+
+        enqueueIfQueued(planned, QueueEntry.CONSOLE)
+
         val consoleName = settings.consoleName
-        val planned = plan(booster, QueueEntry.CONSOLE)
         val chains = booster.chains.forOutcome(planned.plan.outcome)
         val placeholders = placeholders(consoleName, planned.plan.durationTicks)
 
@@ -75,20 +88,19 @@ class ActivationService(
     fun activateQueued(queued: QueuedBooster): Unit = synchronized(state.lock) {
         val booster = queued.booster
         val isConsole = queued.activator == QueueEntry.CONSOLE
-        val activatorName = if (isConsole) {
-            settings.consoleName
-        } else {
-            Bukkit.getOfflinePlayer(queued.activator).let { it.player?.name ?: PlayerUtils.getSavedDisplayName(it) }
-        }
+        val activator = if (isConsole) null else Bukkit.getOfflinePlayer(queued.activator)
+        val activatorName = activator?.let { it.player?.name ?: PlayerUtils.getSavedDisplayName(it) }
+            ?: settings.consoleName
         val placeholders = placeholders(activatorName, queued.duration.toLong())
 
         booster.chains.activation.perPlayer?.let { effects.runForAudience(booster, it, placeholders) }
         booster.chains.activation.global?.let { effects.runGlobally(it, placeholders) }
-        state.activate(ActivatedBooster(booster, queued.activator.takeUnless { isConsole }), queued.duration)
+        state.activate(ActivatedBooster(booster, activator?.uniqueId), queued.duration)
         settings.activateSound?.let { effects.playToAudience(booster, it) }
+        events.dispatch(BoosterStartEvent(booster, activator, queued.duration.toLong(), fromQueue = true))
     }
 
-    private fun plan(booster: Booster, activator: UUID): PlannedActivation {
+    private fun plan(booster: Booster): PlannedActivation {
         val mergeTarget = state.activeBoosters().firstOrNull { it.booster.canBeMerged(booster) }?.booster
         val isBlocked = state.activeBoosters().any { it.booster.isCategorizedWith(booster) }
 
@@ -99,11 +111,13 @@ class ActivationService(
             queueMergeTicks = { queue.mergeTicks(booster) }
         )
 
-        if (plan.outcome == ActivationOutcome.QUEUE || plan.outcome == ActivationOutcome.QUEUE_MERGE) {
-            queue.add(booster, activator)
-        }
-
         return PlannedActivation(booster, plan, mergeTarget)
+    }
+
+    private fun enqueueIfQueued(planned: PlannedActivation, activator: UUID) {
+        if (planned.result().result == ActivationResult.QUEUED) {
+            queue.add(planned.booster, activator)
+        }
     }
 
     private fun apply(planned: PlannedActivation, activated: ActivatedBooster, activatorName: String) {
@@ -114,6 +128,9 @@ class ActivationService(
             planned.plan.outcome == ActivationOutcome.ACTIVATE -> {
                 state.activate(activated)
                 settings.activateSound?.let { effects.playToAudience(booster, it) }
+                events.dispatch(
+                    BoosterStartEvent(booster, activated.player, booster.duration.toLong(), fromQueue = false)
+                )
             }
 
             planned.plan.outcome == ActivationOutcome.MERGE && mergeTarget != null -> {
@@ -149,6 +166,8 @@ private class PlannedActivation(
         },
         plan.durationTicks
     )
+
+    fun event(activator: Player?) = BoosterActivateEvent(booster, activator, result().result, plan.durationTicks)
 }
 
 class BoosterActivationResult(

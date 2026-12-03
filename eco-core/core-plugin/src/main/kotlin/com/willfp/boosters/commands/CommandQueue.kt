@@ -1,9 +1,8 @@
 package com.willfp.boosters.commands
 
-import com.willfp.boosters.boosters.model.QueueEntry
+import com.willfp.boosters.api.booster.QueuedBooster
+import com.willfp.boosters.boosters.service.ActiveBoosterService
 import com.willfp.boosters.boosters.service.BoosterService
-import com.willfp.boosters.boosters.service.queue.QueuedBooster
-import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 import wiki.ecohub.core.command.CommandBuilder
@@ -14,7 +13,10 @@ import wiki.ecohub.ui.text.formatEco
 
 private const val TICKS_PER_SECOND = 20
 
-internal fun CommandBuilder<CommandSender>.queueCommand(boosters: BoosterService) = subcommand(
+internal fun CommandBuilder<CommandSender>.queueCommand(
+    boosters: BoosterService,
+    active: ActiveBoosterService
+) = subcommand(
     name = "queue",
     permission = "boosters.command.queue"
 ) {
@@ -22,7 +24,7 @@ internal fun CommandBuilder<CommandSender>.queueCommand(boosters: BoosterService
         val category = argument(0, "requires-category").lowercase()
         val player = sender as? Player
 
-        val queued = boosters.getQueued(category)
+        val queued = active.getQueue(category)
 
         val format = if (queued.isEmpty()) {
             plugin.langYml.getStrings("empty-queue-format")
@@ -37,7 +39,7 @@ internal fun CommandBuilder<CommandSender>.queueCommand(boosters: BoosterService
                         .replace(oldValue = "%booster%", newValue = entry.booster.name)
                         .replace(
                             oldValue = "%time%",
-                            newValue = formatClock((entry.duration / TICKS_PER_SECOND).toLong())
+                            newValue = formatClock((entry.durationTicks / TICKS_PER_SECOND).toLong())
                         )
                         .replace(oldValue = "%activator%", newValue = activatorName(plugin, entry))
                         .replace(oldValue = "%category%", newValue = category)
@@ -60,10 +62,7 @@ internal fun CommandBuilder<CommandSender>.queueCommand(boosters: BoosterService
 }
 
 private fun activatorName(plugin: EcoPlugin, entry: QueuedBooster): String {
-    if (entry.activator == QueueEntry.CONSOLE) {
-        return plugin.langYml.getFormattedString("console-displayname")
-    }
+    val player = entry.queuedBy ?: return plugin.langYml.getFormattedString("console-displayname")
 
-    val player = Bukkit.getOfflinePlayer(entry.activator)
     return player.player?.name ?: PlayerUtils.getSavedDisplayName(player)
 }

@@ -8,7 +8,8 @@ interface BoostersManager {
 
     fun getBooster(id: String): Booster?
 
-    fun getActiveBoosters(): Collection<Booster>
+    /** Every category some booster is in. */
+    fun getCategories(): Set<String>
 
     /** How many of [booster] [player] owns and can activate. */
     fun getAmount(player: OfflinePlayer, booster: Booster): Int
@@ -17,4 +18,12 @@ interface BoostersManager {
 
     /** Uses one of [player]'s [booster]s, as the boosters menu does. */
     fun activate(player: Player, booster: Booster): ActivationResult
+
+    /** Activates [booster] for free as the console, as `/boosters activate` from the console does. */
+    fun activateAsConsole(booster: Booster): ActivationResult
+
+    fun isBossBarVisible(player: OfflinePlayer): Boolean
+
+    /** Saved per player, as `/boosters bossbar` does; takes effect on the next boss bar update. */
+    fun setBossBarVisible(player: OfflinePlayer, visible: Boolean)
 }

@@ -1,5 +1,6 @@
 package com.willfp.boosters.libreforge
 
+import com.willfp.boosters.boosters.service.ActiveBoosterService
 import com.willfp.boosters.boosters.service.BoosterService
 import wiki.ecohub.config.ArgType
 import wiki.ecohub.config.Config
@@ -10,7 +11,8 @@ import wiki.ecohub.rules.holder.Dispatcher
 import wiki.ecohub.rules.holder.ProvidedHolder
 
 class ConditionIsBoosterActive(
-    private val boosters: BoosterService
+    private val boosters: BoosterService,
+    private val active: ActiveBoosterService
 ) : Condition<NoCompileData>("is_booster_active") {
     override val description = "Passes when the specified booster is currently active."
 
@@ -31,5 +33,5 @@ class ConditionIsBoosterActive(
         config: Config,
         holder: ProvidedHolder,
         compileData: NoCompileData
-    ): Boolean = boosters.isActive(config.getString("booster"))
+    ): Boolean = boosters.getBooster(config.getString("booster"))?.let { active.isActive(it) } == true
 }
