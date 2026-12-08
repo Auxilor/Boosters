@@ -46,7 +46,6 @@ expiry-warning-action-bar: false
 
 gui:
   title: Boosters (%page%/%max_page%) # Supports %page% and %max_page% placeholders.
-  rows: 3 # The amount of rows to have (1-6).
 
   # Sound played when the page turns.
   sound:
