@@ -123,7 +123,7 @@ class BoostersPlugin : EcoPlugin() {
 
         lifecycle.restart()
 
-        scheduler.global().runLater(3) {
+        scheduler.global().runLater(RESCAN_DELAY_TICKS) {
             state.scan(boosterService.getBoosters())
             bossBars.render()
         }
@@ -171,4 +171,8 @@ class BoostersPlugin : EcoPlugin() {
             if (configYml.getBool("sounds.expiry-warning.enabled")) "enabled" else "disabled"
         }
     )
+
+    private companion object {
+        const val RESCAN_DELAY_TICKS = 3L
+    }
 }
