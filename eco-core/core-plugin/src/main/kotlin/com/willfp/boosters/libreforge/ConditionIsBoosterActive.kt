@@ -20,8 +20,8 @@ class ConditionIsBoosterActive(
 
     override val arguments = arguments {
         require(
-            "booster",
-            "You must specify the booster!",
+            name = "booster",
+            message = "You must specify the booster!",
             description = "The ID of the booster to check.",
             type = ArgType.STRING,
             example = "2sell_multiplier"

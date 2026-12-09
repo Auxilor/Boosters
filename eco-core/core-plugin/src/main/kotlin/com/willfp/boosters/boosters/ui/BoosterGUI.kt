@@ -119,10 +119,12 @@ class BoosterGUI(
     }
 
     private fun clickHandler(booster: Booster) = SlotHandler { event, _, _ ->
-        val player = PlayerUtils.tryAsPlayer(event.whoClicked) ?: return@SlotHandler
+        PlayerUtils.tryAsPlayer(event.whoClicked)?.let { player -> activate(player, booster) }
+    }
 
+    private fun activate(player: Player, booster: Booster) {
         val activationResult = activation.activate(player, booster)
-        val langKey = activationResult.result.langKey ?: return@SlotHandler
+        val langKey = activationResult.result.langKey ?: return
 
         player.sendMessage(
             plugin.langYml.getMessage(langKey)
@@ -135,10 +137,9 @@ class BoosterGUI(
 
         if (activationResult.result in REFUSED) {
             player.playSound(player.location, Sound.BLOCK_NOTE_BLOCK_BASS, 1f, REFUSED_PITCH)
-            return@SlotHandler
+        } else {
+            player.closeInventory()
         }
-
-        player.closeInventory()
     }
 
     private companion object {
