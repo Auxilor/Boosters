@@ -26,7 +26,6 @@ messages:
   invalid-active-booster: "&cЭтот бустер сейчас не активен!"
   invalid-active-category: "&cВ этой категории нет активных бустеров!"
   gave-booster: "Игроку %player% выдано: %booster% &fx%amount%!"
-  already-active: "&cЭтот бустер уже активен!"
   dont-have: "&cУ тебя нет таких бустеров! Купи их на &astore.ecomc.net"
   cancelled: "Активные бустеры отменены"
   cancel-usage: "&cИспользование: /boosters cancel <all|booster <id>|category <id>> [silent]"

@@ -26,7 +26,6 @@ messages:
   invalid-active-booster: "&c¡Ese potenciador no está activo ahora mismo!"
   invalid-active-category: "&c¡Esa categoría no tiene potenciadores activos!"
   gave-booster: "¡Se dio a %player% %booster% &fx%amount%!"
-  already-active: "&c¡Este potenciador ya está activo!"
   dont-have: "&c¡No tienes ninguno de estos potenciadores! Consíguelos en &astore.ecomc.net"
   cancelled: "Se cancelaron los potenciadores activos"
   cancel-usage: "&cUso: /boosters cancel <all|booster <id>|category <id>> [silent]"

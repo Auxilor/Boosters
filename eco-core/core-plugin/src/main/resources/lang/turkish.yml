@@ -26,7 +26,6 @@ messages:
   invalid-active-booster: "&cBu güçlendirici şu anda aktif değil!"
   invalid-active-category: "&cBu kategoride aktif güçlendirici yok!"
   gave-booster: "%player% adlı oyuncuya %booster% &fx%amount% verildi!"
-  already-active: "&cBu güçlendirici zaten aktif!"
   dont-have: "&cBu güçlendiricilerden hiç yok! &astore.ecomc.net &cadresinden edinebilirsin"
   cancelled: "Aktif güçlendiriciler iptal edildi"
   cancel-usage: "&cKullanım: /boosters cancel <all|booster <id>|category <id>> [silent]"

@@ -26,7 +26,6 @@ messages:
   invalid-active-booster: "&c该增益当前未激活！"
   invalid-active-category: "&c该分类没有已激活的增益！"
   gave-booster: "已给予 %player% %booster% &fx%amount%！"
-  already-active: "&c该增益已经激活！"
   dont-have: "&c你没有这种增益！前往 &astore.ecomc.net &c获取"
   cancelled: "已取消激活中的增益"
   cancel-usage: "&c用法：/boosters cancel <all|booster <id>|category <id>> [silent]"
