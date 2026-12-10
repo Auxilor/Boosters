@@ -1,0 +1,59 @@
+# English text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  prefix: "&a&lBoosters&r &8» &r"
+  no-permission: "&cYou don't have permission to do this!"
+  not-player: "&cThis command must be run by a player"
+  invalid-command: "&cUnknown subcommand!"
+  reloaded: "Reloaded in %time%ms! Loaded %count% boosters."
+
+  requires-player: "&cYou must specify a player!"
+  invalid-player: "&cInvalid player!"
+  requires-booster: "&cYou must specify a booster!"
+  invalid-booster: "&cInvalid booster!"
+  invalid-active-booster: "&cThat booster is not currently active!"
+  invalid-active-category: "&cThat category has no active boosters!"
+  gave-booster: "Gave %player% %booster% &fx%amount%!"
+  dont-have: "&cYou don't have any of these boosters! Get some at &astore.ecomc.net"
+  cancelled: "Cancelled the active boosters"
+  cancel-usage: "&cUsage: /boosters cancel <all|booster <id>|category <id>> [silent]"
+  activated-booster: "Activated %booster% for %duration%!"
+  merged-booster: "Merged %booster%, new duration: %duration%!"
+  queued-booster: "Queued %booster% for activation after the current one expires!"
+  denied-conditions: "&cYou don't meet the conditions to activate this booster!"
+  requires-category: "&cYou must specify a category!"
+  bossbar-enabled: "&aBossbar visibility enabled!"
+  bossbar-disabled: "&cBossbar visibility disabled!"
+  expiry-warning: "&e%booster%&f expires in &e%time%&f!"
+
+no-currently-active: "&cNot Active!"
+no-currently-active-list: "&cThere isn't any booster active!"
+no-currently-active-ids-list: "None"
+active-placeholder: "&fThanks %player% &ffor activating %booster%&f!"
+console-displayname: "&cConsole"
+
+queue-format:
+    - "&a&lQueued Boosters for category %category%&r &8» &r"
+    - ""
+    - "&b%number%&8) &f%booster% &8» &fActivated by %activator%&f, duration: &b%time%"
+    - ""
+    - "&e&oUse &b/boosters queue %category% &eto see the this page!"
+
+empty-queue-format:
+    - "&a&lQueued Boosters for category %category%&r &8» &r"
+    - ""
+    - "&cThere isn't any booster in the queue for this category!"
+    - ""
+    - "&e&oUse &b/boosters queue %category% &eto see the this page!"

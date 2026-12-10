@@ -1,65 +1,50 @@
 package com.willfp.boosters.commands
 
-import com.willfp.boosters.activateBooster
-import com.willfp.boosters.activateBoosterConsole
-import com.willfp.boosters.boosters.BoosterActivationResult
-import com.willfp.boosters.boosters.Boosters
-import com.willfp.boosters.plugin
-import com.willfp.eco.core.command.impl.Subcommand
-import org.bukkit.Bukkit
+import com.willfp.boosters.boosters.service.BoosterService
+import com.willfp.boosters.boosters.service.activation.ActivationService
+import com.willfp.boosters.boosters.ui.langKey
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
-import org.bukkit.util.StringUtil
+import wiki.ecohub.core.command.CommandBuilder
+import wiki.ecohub.ui.text.formatClock
 
-object CommandActivate : Subcommand(
-    plugin,
-    "activate",
-    "boosters.command.activate",
-    false
+private const val TICKS_PER_SECOND = 20
+
+internal fun CommandBuilder<CommandSender>.activateCommand(
+    boosters: BoosterService,
+    activation: ActivationService
+) = subcommand(
+    name = "activate",
+    permission = "boosters.command.activate"
 ) {
-
-    override fun onExecute(sender: CommandSender, args: List<String>) {
-
-        if (args.isEmpty()) {
-            sender.sendMessage(plugin.langYml.getMessage("requires-booster"))
-            return
+    executes {
+        val booster = argument(index = 0, missingKey = "requires-booster", invalidKey = "invalid-booster") {
+            boosters.getBooster(it.lowercase())
         }
-
-        val booster = Boosters.getByID(args[0].lowercase())
-
-        if (booster == null) {
-            sender.sendMessage(plugin.langYml.getMessage("invalid-booster"))
-            return
-        }
-
         val player = sender as? Player
 
-        var result: BoosterActivationResult
-
-        if (player == null) {
-            result = Bukkit.getServer().activateBoosterConsole(booster)
+        val result = if (player == null) {
+            activation.activateAsConsole(booster)
         } else {
-            result = player.activateBooster(booster)
+            activation.activate(player, booster)
         }
 
-        sender.sendMessage(plugin.langYml.getMessage(result.result.langString)
-            .replace("%booster%", booster.name)
-            .replace("%duration%", booster.getFormattedTimeLeft(result.duration.toInt() / 20))
-        )
+        val langKey = result.result.langKey
+
+        if (langKey != null) {
+            reply(
+                langKey,
+                "booster" to booster.name,
+                "duration" to formatClock((result.duration.toInt() / TICKS_PER_SECOND).toLong())
+            )
+        }
     }
 
-    override fun tabComplete(sender: CommandSender, args: List<String>): List<String> {
-        val completions = mutableListOf<String>()
-
+    completes {
         if (args.size == 1) {
-            StringUtil.copyPartialMatches(
-                args[0],
-                Boosters.values().map { it.id.key },
-                completions
-            )
-            return completions
+            boosters.getBoosters().map { it.id }
+        } else {
+            emptyList()
         }
-
-        return emptyList()
     }
 }

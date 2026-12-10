@@ -1,0 +1,72 @@
+# Simplified Chinese text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  prefix: "&a&lBoosters&r &8» &r"
+  no-permission: "&c你没有权限这样做！"
+  not-player: "&c该命令只能由玩家执行"
+  invalid-command: "&c未知的子命令！"
+  reloaded: "已在 %time%ms 内重载！已加载 %count% 个增益。"
+
+  requires-player: "&c你必须指定一名玩家！"
+  invalid-player: "&c无效的玩家！"
+  requires-booster: "&c你必须指定一个增益！"
+  invalid-booster: "&c无效的增益！"
+  invalid-active-booster: "&c该增益当前未激活！"
+  invalid-active-category: "&c该分类没有已激活的增益！"
+  gave-booster: "已给予 %player% %booster% &fx%amount%！"
+  dont-have: "&c你没有这种增益！前往 &astore.ecomc.net &c获取"
+  cancelled: "已取消激活中的增益"
+  cancel-usage: "&c用法：/boosters cancel <all|booster <id>|category <id>> [silent]"
+  activated-booster: "已激活 %booster%，持续 %duration%！"
+  merged-booster: "已合并 %booster%，新持续时间：%duration%！"
+  queued-booster: "%booster% 已加入队列，将在当前增益结束后激活！"
+  denied-conditions: "&c你不满足激活该增益的条件！"
+  requires-category: "&c你必须指定一个分类！"
+  bossbar-enabled: "&a已显示 Boss 栏！"
+  bossbar-disabled: "&c已隐藏 Boss 栏！"
+  expiry-warning: "&e%booster%&f 将在 &e%time%&f 后结束！"
+
+no-currently-active: "&c未激活！"
+no-currently-active-list: "&c当前没有激活的增益！"
+no-currently-active-ids-list: "无"
+active-placeholder: "&f感谢 %player% &f激活了 %booster%&f！"
+console-displayname: "&c控制台"
+
+queue-format:
+    - "&a&l分类 %category% 的增益队列&r &8» &r"
+    - ""
+    - "&b%number%&8) &f%booster% &8» &f激活者：%activator%&f，持续时间：&b%time%"
+    - ""
+    - "&e&o使用 &b/boosters queue %category% &e查看此页面！"
+
+empty-queue-format:
+    - "&a&l分类 %category% 的增益队列&r &8» &r"
+    - ""
+    - "&c该分类的队列中没有增益！"
+    - ""
+    - "&e&o使用 &b/boosters queue %category% &e查看此页面！"
+
+configs:
+  config:
+    gui:
+      title: "增益 (%page%/%max_page%)"
+      forwards-arrow:
+        name:
+          active: "&f下一页"
+          inactive: "&7下一页"
+      backwards-arrow:
+        name:
+          active: "&f上一页"
+          inactive: "&7上一页"

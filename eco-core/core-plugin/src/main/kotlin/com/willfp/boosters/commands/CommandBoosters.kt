@@ -1,33 +1,33 @@
 package com.willfp.boosters.commands
 
-import com.willfp.boosters.gui.BoosterGUI
-import com.willfp.boosters.plugin
-import com.willfp.eco.core.command.impl.PluginCommand
-import org.bukkit.command.CommandSender
+import com.willfp.boosters.boosters.ui.BoosterBossBars
+import com.willfp.boosters.boosters.ui.BoosterGUI
 import org.bukkit.entity.Player
+import wiki.ecohub.core.command.command
+import wiki.ecohub.core.command.reloadSubcommand
+import wiki.ecohub.core.plugin.EcoPlugin
 
-object CommandBoosters : PluginCommand(
-    plugin,
-    "boosters",
-    "boosters.command.boosters",
-    false
-) {
+internal fun EcoPlugin.boostersCommand(
+    services: BoosterCommandServices,
+    gui: BoosterGUI,
+    bossBars: BoosterBossBars
+) = command(name = "boosters", permission = "boosters.command.boosters") {
+    val boosters = services.boosters
+    val active = services.active
 
-    init {
-        this.addSubcommand(CommandGive)
-            .addSubcommand(CommandReload)
-            .addSubcommand(CommandCancel)
-            .addSubcommand(CommandActivate)
-            .addSubcommand(CommandBossbar)
-            .addSubcommand(CommandQueue)
-    }
+    aliases("boost")
 
-    override fun onExecute(sender: CommandSender, args: List<String>) {
-        if (sender !is Player) {
-            sender.sendMessage(this.plugin.langYml.getMessage("not-player"))
-            return
-        }
+    giveCommand(boosters, services.players)
+    reloadSubcommand(
+        "boosters.command.reload",
+        "count" to { boosters.getBoosters().size }
+    )
+    cancelCommand(boosters, active)
+    activateCommand(boosters, services.activation)
+    bossbarCommand(services.players, bossBars)
+    queueCommand(boosters, active)
 
-        BoosterGUI.open(sender)
+    executes {
+        gui.open(sender as? Player ?: fail("not-player"))
     }
 }
