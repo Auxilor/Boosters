@@ -13,14 +13,18 @@ class BoosterStartEvent(
     override val booster: Booster,
     /** Null when the console activated it. */
     val activator: OfflinePlayer?,
+    /** How long the booster lasts, in ticks. */
     val durationTicks: Long,
+    /** If the booster came off the queue rather than being activated directly. */
     val fromQueue: Boolean
 ) : Event(), BoosterEvent {
     override fun getHandlers(): HandlerList = HANDLERS
 
+    /** Holds the handler list. */
     companion object {
         private val HANDLERS = HandlerList()
 
+        /** The handlers listening for this event. */
         @JvmStatic
         fun getHandlerList(): HandlerList = HANDLERS
     }

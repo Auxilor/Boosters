@@ -19,7 +19,9 @@ class BoosterActivateEvent(
     override val booster: Booster,
     /** Null when the console activated it. */
     val activator: Player?,
+    /** What the activation will do. */
     val result: ActivationResult,
+    /** How long the booster will last after the activation, in ticks. */
     val durationTicks: Long
 ) : Event(), Cancellable, BoosterEvent {
     private var cancelled = false
@@ -32,9 +34,11 @@ class BoosterActivateEvent(
 
     override fun getHandlers(): HandlerList = HANDLERS
 
+    /** Holds the handler list. */
     companion object {
         private val HANDLERS = HandlerList()
 
+        /** The handlers listening for this event. */
         @JvmStatic
         fun getHandlerList(): HandlerList = HANDLERS
     }

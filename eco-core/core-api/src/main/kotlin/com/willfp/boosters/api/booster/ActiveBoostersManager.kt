@@ -2,9 +2,12 @@ package com.willfp.boosters.api.booster
 
 import org.bukkit.OfflinePlayer
 
+/** What is running now: time left, who activated it, cancelling, and the queue. */
 interface ActiveBoostersManager {
+    /** Every active booster. */
     fun getActiveBoosters(): Collection<Booster>
 
+    /** If [booster] is active. */
     fun isActive(booster: Booster): Boolean
 
     /** 0 when [booster] is not active. */
