@@ -16,14 +16,8 @@ On a network where servers share eco storage, set `booster-authority: true` on e
 ## Default config.yml
 
 ```yaml
-#
-# Boosters
-# by Auxilor
-#
-
-# Even if eco is set up to use a database, you can
-# force Boosters to save to local storage to disable
-# cross-server sync.
+# Force Boosters to save to local storage even when eco uses a database.
+# This disables cross-server sync, so leave it false on networks.
 use-local-storage: false
 
 # On a network that shares eco storage, set this to true on exactly one server.
@@ -31,17 +25,16 @@ use-local-storage: false
 # The other servers show boosters and refresh them from storage every few seconds.
 booster-authority: true
 
-# Warn players before active boosters expire.
-# Each value is the number of ticks remaining at which to send a warning
-# (20 ticks = 1 second). A warning fires once as the remaining time crosses
-# each threshold. Boosters can opt out individually with "expiry-warning: false".
+# Warn players before active boosters expire. Each value is the ticks remaining at which to warn, where 20 ticks is 1 second.
+# A warning fires once as the remaining time crosses each threshold.
+# The message lives in your language file (expiry-warning) and supports %booster% and %time% (HH:MM:SS).
+# Boosters opt out with "expiry-warning: false".
 expiry-warning-intervals:
-  - 1200 # 60 seconds remaining
-  - 600 # 30 seconds remaining
-  - 200 # 10 seconds remaining
+  - 1200 # 60 seconds remaining.
+  - 600 # 30 seconds remaining.
+  - 200 # 10 seconds remaining.
 
-# true  = send the expiry warning in the action bar
-# false = send the expiry warning in chat
+# Set to true to send expiry warnings in the action bar, or false to send them in chat.
 expiry-warning-action-bar: false
 
 gui:
@@ -54,8 +47,7 @@ gui:
     pitch: 1.0
     volume: 1.0
 
-  # Navigation options. Shows the inactive item on the first/last page, or hides
-  # the button when no inactive item is set.
+  # Navigation options. The inactive item shows on the first or last page, or the button is hidden when no inactive item is set.
   forwards-arrow:
     item:
       active: arrow
@@ -63,9 +55,9 @@ gui:
     name:
       active: "&fNext Page"
       inactive: "&7Next Page"
-    row: 3
-    column: 6
-    locations: [ ] # Optional list of row/column slots; if set, the button shows in each of them instead of row/column
+    row: 3 # The row, from 1 to 6.
+    column: 6 # The column, from 1 to 9.
+    locations: [ ] # Optional. A list of row and column slots. If set, the button shows in each of them instead of row and column.
   backwards-arrow:
     item:
       active: arrow
@@ -75,40 +67,38 @@ gui:
       inactive: "&7Previous Page"
     row: 3
     column: 4
-    locations: [ ] # Optional list of row/column slots; if set, the button shows in each of them instead of row/column
+    locations: [ ] # Optional. A list of row and column slots. If set, the button shows in each of them instead of row and column.
 
-  # The mask is shared across all pages.
-  mask:
+  mask: # The background filler items, drawn behind boosters on every page.
     items:
-      - black_stained_glass_pane
-    pattern:
+      - black_stained_glass_pane # The item used for masked slots.
+    pattern: # A 1 is a masked slot, and a 0 is an open slot a booster can occupy.
       - "111111111"
       - "101101101"
       - "111111111"
 
-  # Custom GUI slots, shared across all pages; see here: https://hub.auxilor.io/wiki/eco/pages#custom-gui-slots
-  custom-slots: []
+  custom-slots: [] # Optional extra slots, shown on every page. See https://hub.auxilor.io/wiki/eco/pages.
 
 sounds:
-  activate:
+  activate: # Played when a booster is activated.
     enabled: true
-    sound: ENTITY_PLAYER_LEVELUP
+    sound: ENTITY_PLAYER_LEVELUP # Any Bukkit sound name.
     volume: 2
     pitch: 0.9
-    category: AMBIENT
-  increment:
+    category: AMBIENT # The sound category whose volume slider applies.
+  increment: # Played when an active booster's duration is extended.
     enabled: true
     sound: ENTITY_EXPERIENCE_ORB_PICKUP
     volume: 2
     pitch: 0.9
     category: AMBIENT
-  expire:
+  expire: # Played when a booster ends.
     enabled: true
     sound: ENTITY_ITEM_BREAK
     volume: 2
     pitch: 0.9
     category: AMBIENT
-  expiry-warning:
+  expiry-warning: # Played alongside each expiry warning.
     enabled: true
     sound: BLOCK_NOTE_BLOCK_PLING
     volume: 2
