@@ -206,7 +206,6 @@ These placeholders are provided by Boosters and can be used in this booster's me
 
 ## Where to go next
 
-- **Community configs:** browse user-created boosters on [lrcdb](https://lrcdb.auxilor.io/).
 - **Effects reference:** the [Configuring an Effect](https://hub.auxilor.io/wiki/libreforge/configuring-an-effect) guide for everything the effects blocks can do.
 - **Commands:** [Commands and Permissions](commands-and-permissions) for giving, activating, and cancelling boosters.
 - **Defaults:** the shipped boosters live [here](https://github.com/Auxilor/Boosters/tree/master/eco-core/core-plugin/src/main/resources/boosters).
