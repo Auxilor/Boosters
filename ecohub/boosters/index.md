@@ -14,6 +14,7 @@ You activate a booster by opening the GUI with `/boosters`.
 - **Server-wide effects.** A booster applies to every online player, not just the buyer.
 - **Powered by eco effects.** Boosters reuse the eco effects engine, so anything you can express as an effect, a booster can run.
 - **Queueing and merging.** Boosters of the same category queue up instead of stacking, and matching boosters merge to extend duration.
+- **Booster condition.** Boosters adds the libreforge condition `is_booster_active` (argument `booster`), so other plugins' effects can check whether a booster is running.
 
 <hr/>
 
