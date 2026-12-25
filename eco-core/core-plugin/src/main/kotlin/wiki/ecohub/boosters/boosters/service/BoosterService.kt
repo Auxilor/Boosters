@@ -22,6 +22,10 @@ class BoosterService(
 
     override fun getCategories(): Set<String> = boosters.all().mapNotNull { it.category }.toSet()
 
+    /** The loaded category called [name] in any letter case, or [name] itself if there is none. */
+    fun categoryNamed(name: String): String =
+        getCategories().firstOrNull { it.equals(name, ignoreCase = true) } ?: name
+
     override fun activate(player: Player, booster: BoosterApi): ActivationResult =
         activation.activate(player, resolve(booster)).result
 

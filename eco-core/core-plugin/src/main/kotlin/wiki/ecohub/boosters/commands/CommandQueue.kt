@@ -21,7 +21,7 @@ internal fun CommandBuilder<CommandSender>.queueCommand(
     permission = "boosters.command.queue"
 ) {
     executes {
-        val category = argument(0, "requires-category").lowercase()
+        val category = boosters.categoryNamed(argument(0, "requires-category"))
         val player = sender as? Player
 
         val queued = active.getQueue(category)

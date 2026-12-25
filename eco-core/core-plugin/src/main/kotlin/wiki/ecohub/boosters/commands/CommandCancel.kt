@@ -32,7 +32,7 @@ internal fun CommandBuilder<CommandSender>.cancelCommand(
             }
 
             "category" -> {
-                val categoryId = argument(1, "requires-category").lowercase()
+                val categoryId = boosters.categoryNamed(argument(1, "requires-category"))
                 if (!active.cancelCategory(categoryId, isSilent(2))) {
                     fail("invalid-active-category")
                 }
