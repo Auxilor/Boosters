@@ -1,0 +1,72 @@
+# German text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  prefix: "&a&lBoosters&r &8» &r"
+  no-permission: "&cDazu hast du keine Berechtigung!"
+  not-player: "&cDieser Befehl kann nur von einem Spieler ausgeführt werden"
+  invalid-command: "&cUnbekannter Unterbefehl!"
+  reloaded: "In %time%ms neu geladen! %count% Booster geladen."
+
+  requires-player: "&cDu musst einen Spieler angeben!"
+  invalid-player: "&cUngültiger Spieler!"
+  requires-booster: "&cDu musst einen Booster angeben!"
+  invalid-booster: "&cUngültiger Booster!"
+  invalid-active-booster: "&cDieser Booster ist gerade nicht aktiv!"
+  invalid-active-category: "&cDiese Kategorie hat keine aktiven Booster!"
+  gave-booster: "%player% %booster% &fx%amount% gegeben!"
+  dont-have: "&cDu hast keinen dieser Booster! Hol dir welche auf &astore.ecomc.net"
+  cancelled: "Die aktiven Booster wurden abgebrochen"
+  cancel-usage: "&cVerwendung: /boosters cancel <all|booster <id>|category <id>> [silent]"
+  activated-booster: "%booster% für %duration% aktiviert!"
+  merged-booster: "%booster% zusammengeführt, neue Dauer: %duration%!"
+  queued-booster: "%booster% eingereiht, wird nach Ablauf des aktuellen aktiviert!"
+  denied-conditions: "&cDu erfüllst nicht die Bedingungen, um diesen Booster zu aktivieren!"
+  requires-category: "&cDu musst eine Kategorie angeben!"
+  bossbar-enabled: "&aBossbar-Anzeige aktiviert!"
+  bossbar-disabled: "&cBossbar-Anzeige deaktiviert!"
+  expiry-warning: "&e%booster%&f läuft in &e%time%&f ab!"
+
+no-currently-active: "&cNicht aktiv!"
+no-currently-active-list: "&cEs ist kein Booster aktiv!"
+no-currently-active-ids-list: "Keine"
+active-placeholder: "&fDanke, %player%&f, für das Aktivieren von %booster%&f!"
+console-displayname: "&cKonsole"
+
+queue-format:
+    - "&a&lEingereihte Booster der Kategorie %category%&r &8» &r"
+    - ""
+    - "&b%number%&8) &f%booster% &8» &fAktiviert von %activator%&f, Dauer: &b%time%"
+    - ""
+    - "&e&oNutze &b/boosters queue %category% &eum diese Seite zu sehen!"
+
+empty-queue-format:
+    - "&a&lEingereihte Booster der Kategorie %category%&r &8» &r"
+    - ""
+    - "&cIn dieser Kategorie ist kein Booster eingereiht!"
+    - ""
+    - "&e&oNutze &b/boosters queue %category% &eum diese Seite zu sehen!"
+
+configs:
+  config:
+    gui:
+      title: "Booster (%page%/%max_page%)"
+      forwards-arrow:
+        name:
+          active: "&fNächste Seite"
+          inactive: "&7Nächste Seite"
+      backwards-arrow:
+        name:
+          active: "&fVorherige Seite"
+          inactive: "&7Vorherige Seite"
