@@ -109,7 +109,8 @@ allprojects {
     }
 
     java {
-        toolchain.languageVersion.set(JavaLanguageVersion.of(21))
+        toolchain.languageVersion.set(JavaLanguageVersion.of(25))
+        disableAutoTargetJvm()
     }
 
     tasks {
@@ -123,12 +124,14 @@ allprojects {
         compileKotlin {
             compilerOptions {
                 jvmTarget.set(JvmTarget.JVM_21)
+                freeCompilerArgs.add("-Xjdk-release=21")
             }
         }
 
         compileJava {
             options.isDeprecation = true
             options.encoding = "UTF-8"
+            options.release.set(21)
 
             dependsOn(clean)
         }

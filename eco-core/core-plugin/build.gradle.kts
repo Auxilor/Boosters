@@ -8,7 +8,7 @@ version = rootProject.version
 dependencies {
     api(project(":eco-core:core-api"))
 
-    compileOnly("io.papermc.paper:paper-api:1.21.8-R0.1-SNAPSHOT")
+    compileOnly("io.papermc.paper:paper-api:26.3.build.278-stable")
 
     testImplementation("org.junit.jupiter:junit-jupiter:6.1.3")
     testImplementation("io.mockk:mockk:1.14.13")
