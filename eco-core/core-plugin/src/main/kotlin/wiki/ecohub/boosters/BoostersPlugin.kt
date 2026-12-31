@@ -1,5 +1,6 @@
 package wiki.ecohub.boosters
 
+import org.bukkit.plugin.ServicePriority
 import wiki.ecohub.boosters.api.BoostersApi
 import wiki.ecohub.boosters.api.event.BoosterExpireEvent
 import wiki.ecohub.boosters.boosters.integration.BoosterLoader
@@ -32,8 +33,7 @@ import wiki.ecohub.boosters.core.lifecycle.LifecycleManager
 import wiki.ecohub.boosters.core.persistence.BoosterDataKeys
 import wiki.ecohub.boosters.core.placeholders.PlaceholderRegistrar
 import wiki.ecohub.boosters.core.registry.ConfigDrivenRegistry
-import wiki.ecohub.boosters.libreforge.LibreforgeRegistrations
-import org.bukkit.plugin.ServicePriority
+import wiki.ecohub.boosters.effectssystem.EffectsSystemRegistrations
 import wiki.ecohub.config.LegacyLocation
 import wiki.ecohub.config.category.NativeConfigCategory
 import wiki.ecohub.core.command.EcoCommand
@@ -107,7 +107,7 @@ class BoostersPlugin : EcoPlugin() {
     override fun loadConfigCategories(): List<NativeConfigCategory> = listOf(boosters)
 
     override fun handleEnable() {
-        LibreforgeRegistrations(boosterService, activeBoosters).register()
+        EffectsSystemRegistrations(boosterService, activeBoosters).register()
         registerGenericHolderProvider { dispatcher -> boosterService.holders(dispatcher) }
         server.servicesManager.register(BoostersApi::class.java, api, this, ServicePriority.Normal)
     }
