@@ -158,8 +158,8 @@ conditions: [] # Conditions required for the effects to apply. An empty list mea
 :::danger Effects are their own system
 Effects, conditions, filters, mutators, triggers, and chains are a shared eco system, not specific to Boosters, with hundreds of options. They are **not** documented here, so see the dedicated guides:
 
-- [Configuring an Effect](https://hub.auxilor.io/wiki/libreforge/configuring-an-effect) is the full effect, trigger, and condition reference.
-- [Configuring an Effect Chain](https://hub.auxilor.io/wiki/libreforge/configuring-a-chain) strings multiple effects under one trigger for advanced boosters.
+- [Configuring an Effect](https://ecohub.wiki/wiki/eco/configuring-an-effect) is the full effect, trigger, and condition reference.
+- [Configuring an Effect Chain](https://ecohub.wiki/wiki/eco/configuring-a-chain) strings multiple effects under one trigger for advanced boosters.
 :::
 
 ### GUI
@@ -206,6 +206,6 @@ These placeholders are provided by Boosters and can be used in this booster's me
 
 ## Where to go next
 
-- **Effects reference:** the [Configuring an Effect](https://hub.auxilor.io/wiki/libreforge/configuring-an-effect) guide for everything the effects blocks can do.
+- **Effects reference:** the [Configuring an Effect](https://ecohub.wiki/wiki/eco/configuring-an-effect) guide for everything the effects blocks can do.
 - **Commands:** [Commands and Permissions](commands-and-permissions) for giving, activating, and cancelling boosters.
 - **Defaults:** the shipped boosters live [here](https://github.com/Auxilor/Boosters/tree/master/eco-core/core-plugin/src/main/resources/boosters).

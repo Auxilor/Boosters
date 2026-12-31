@@ -29,7 +29,7 @@ bossbar:
   style: SOLID
 
 # The effects of the booster (i.e. the functionality)
-# See here: https://hub.auxilor.io/wiki/libreforge/configuring-an-effect
+# See here: https://ecohub.wiki/wiki/eco/configuring-an-effect
 effects:
   - id: sell_multiplier
     args:

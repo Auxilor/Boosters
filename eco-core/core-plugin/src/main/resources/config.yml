@@ -68,7 +68,7 @@ gui:
       - "101101101"
       - "111111111"
 
-  # Custom GUI slots, shared across all pages; see here: https://hub.auxilor.io/wiki/eco/pages#custom-gui-slots
+  # Custom GUI slots, shared across all pages; see here: https://ecohub.wiki/wiki/eco/pages#custom-gui-slots
   custom-slots: []
 
 sounds:
