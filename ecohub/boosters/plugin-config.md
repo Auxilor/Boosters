@@ -77,7 +77,7 @@ gui:
       - "101101101"
       - "111111111"
 
-  custom-slots: [] # Optional extra slots, shown on every page. See https://hub.auxilor.io/wiki/eco/pages.
+  custom-slots: [] # Optional extra slots, shown on every page. See https://ecohub.wiki/wiki/eco/pages.
 
 sounds:
   activate: # Played when a booster is activated.
