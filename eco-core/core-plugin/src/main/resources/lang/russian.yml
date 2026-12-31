@@ -1,0 +1,72 @@
+# Russian text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  prefix: "&a&lBoosters&r &8» &r"
+  no-permission: "&cУ тебя нет прав на это!"
+  not-player: "&cЭту команду может выполнить только игрок"
+  invalid-command: "&cНеизвестная подкоманда!"
+  reloaded: "Перезагружено за %time%ms! Загружено бустеров: %count%."
+
+  requires-player: "&cУкажи игрока!"
+  invalid-player: "&cНеверный игрок!"
+  requires-booster: "&cУкажи бустер!"
+  invalid-booster: "&cНеверный бустер!"
+  invalid-active-booster: "&cЭтот бустер сейчас не активен!"
+  invalid-active-category: "&cВ этой категории нет активных бустеров!"
+  gave-booster: "Игроку %player% выдано: %booster% &fx%amount%!"
+  dont-have: "&cУ тебя нет таких бустеров! Купи их на &astore.ecomc.net"
+  cancelled: "Активные бустеры отменены"
+  cancel-usage: "&cИспользование: /boosters cancel <all|booster <id>|category <id>> [silent]"
+  activated-booster: "%booster% активирован на %duration%!"
+  merged-booster: "%booster% объединён, новая длительность: %duration%!"
+  queued-booster: "%booster% поставлен в очередь и активируется после текущего!"
+  denied-conditions: "&cТы не выполняешь условия для активации этого бустера!"
+  requires-category: "&cУкажи категорию!"
+  bossbar-enabled: "&aПолоса босса включена!"
+  bossbar-disabled: "&cПолоса босса выключена!"
+  expiry-warning: "&e%booster%&f закончится через &e%time%&f!"
+
+no-currently-active: "&cНе активен!"
+no-currently-active-list: "&cНет активных бустеров!"
+no-currently-active-ids-list: "Нет"
+active-placeholder: "&fСпасибо, %player%&f, за активацию %booster%&f!"
+console-displayname: "&cКонсоль"
+
+queue-format:
+    - "&a&lБустеры в очереди категории %category%&r &8» &r"
+    - ""
+    - "&b%number%&8) &f%booster% &8» &fАктивировал: %activator%&f, длительность: &b%time%"
+    - ""
+    - "&e&oВведи &b/boosters queue %category% &eчтобы открыть эту страницу!"
+
+empty-queue-format:
+    - "&a&lБустеры в очереди категории %category%&r &8» &r"
+    - ""
+    - "&cВ очереди этой категории нет бустеров!"
+    - ""
+    - "&e&oВведи &b/boosters queue %category% &eчтобы открыть эту страницу!"
+
+configs:
+  config:
+    gui:
+      title: "Бустеры (%page%/%max_page%)"
+      forwards-arrow:
+        name:
+          active: "&fСледующая страница"
+          inactive: "&7Следующая страница"
+      backwards-arrow:
+        name:
+          active: "&fПредыдущая страница"
+          inactive: "&7Предыдущая страница"

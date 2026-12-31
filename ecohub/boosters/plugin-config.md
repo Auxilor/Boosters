@@ -27,7 +27,7 @@ booster-authority: true
 
 # Warn players before active boosters expire. Each value is the ticks remaining at which to warn, where 20 ticks is 1 second.
 # A warning fires once as the remaining time crosses each threshold.
-# The message lives in lang.yml (expiry-warning) and supports %booster% and %time% (HH:MM:SS).
+# The message lives in your language file (expiry-warning) and supports %booster% and %time% (HH:MM:SS).
 # Boosters opt out with "expiry-warning: false".
 expiry-warning-intervals:
   - 1200 # 60 seconds remaining.
@@ -38,8 +38,7 @@ expiry-warning-intervals:
 expiry-warning-action-bar: false
 
 gui:
-  title: Boosters (%page%/%max_page%) # Title of the /boosters menu. Supports %page% and %max_page% placeholders.
-  rows: 3 # The menu height, from 1 to 6 rows.
+  title: Boosters (%page%/%max_page%) # Supports %page% and %max_page% placeholders.
 
   # Sound played when the page turns.
   sound:
@@ -48,16 +47,24 @@ gui:
     pitch: 1.0
     volume: 1.0
 
-  # Navigation options. The inactive item shows on the first or last page, or the button is hidden when no item-inactive is set.
+  # Navigation options. The inactive item shows on the first or last page, or the button is hidden when no inactive item is set.
   forwards-arrow:
-    item: arrow name:"&fNext Page"
-    item-inactive: gray_dye name:"&7Next Page"
+    item:
+      active: arrow
+      inactive: gray_dye
+    name:
+      active: "&fNext Page"
+      inactive: "&7Next Page"
     row: 3 # The row, from 1 to 6.
     column: 6 # The column, from 1 to 9.
     locations: [ ] # Optional. A list of row and column slots. If set, the button shows in each of them instead of row and column.
   backwards-arrow:
-    item: arrow name:"&fPrevious Page"
-    item-inactive: gray_dye name:"&7Previous Page"
+    item:
+      active: arrow
+      inactive: gray_dye
+    name:
+      active: "&fPrevious Page"
+      inactive: "&7Previous Page"
     row: 3
     column: 4
     locations: [ ] # Optional. A list of row and column slots. If set, the button shows in each of them instead of row and column.
