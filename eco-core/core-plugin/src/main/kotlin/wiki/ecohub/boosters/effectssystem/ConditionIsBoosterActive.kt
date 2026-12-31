@@ -1,4 +1,4 @@
-package wiki.ecohub.boosters.libreforge
+package wiki.ecohub.boosters.effectssystem
 
 import wiki.ecohub.boosters.boosters.service.ActiveBoosterService
 import wiki.ecohub.boosters.boosters.service.BoosterService
